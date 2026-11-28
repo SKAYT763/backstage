@@ -9,6 +9,7 @@ import { AudioCore } from "./engine/core.js";
 import { NavigationEngine } from "./ui/navigation.js";
 import { LiquidUI } from "./ui/liquid.js";
 import { DesktopUI } from "./ui/desktop.js";
+import { HomeUI } from "./ui/home.js";
 
 const audioCore = new AudioCore();
 
@@ -368,4 +369,17 @@ desktopUI.init();
 
 console.log(
     "BACKSTAGE Desktop Studio 1.0: Ready"
+);
+
+
+/* ========================================
+   12. BACKSTAGE HOME ENGINE
+   ======================================== */
+
+const homeUI = new HomeUI(navigation);
+
+homeUI.init();
+
+console.log(
+    "BACKSTAGE Home 1.0: Ready"
 );
