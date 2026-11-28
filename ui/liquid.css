@@ -591,3 +591,19 @@
     }
 
 }
+
+
+/* ========================================
+   HOME NAVIGATION COMPATIBILITY
+   ======================================== */
+
+@media (max-width: 768px) {
+
+    .workspace-nav:not(.liquid-ready)
+    .liquid-indicator {
+
+        opacity: 0;
+
+    }
+
+}
