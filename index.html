@@ -38,6 +38,7 @@
     <link rel="stylesheet" href="ui/navigation.css">
     <link rel="stylesheet" href="ui/liquid.css">
     <link rel="stylesheet" href="ui/desktop.css">
+    <link rel="stylesheet" href="ui/home.css">
 </head>
 <body>
     <script src="intro.js"></script>
@@ -216,6 +217,405 @@
 
     <main class="workspace-content">
 
+<!-- =====================================
+     BACKSTAGE HOME 1.0
+     ===================================== -->
+
+<section
+    class="module-panel home-panel"
+    data-module-panel="home"
+    hidden
+>
+
+    <!-- HERO -->
+
+    <div class="home-hero">
+
+        <p class="home-eyebrow">
+            ARTIST WORKSPACE
+        </p>
+
+        <h1 class="home-title">
+            Твоя музыка.
+            <span>Твои правила.</span>
+        </h1>
+
+        <p class="home-description">
+            Создано артистом. Для артистов.
+        </p>
+
+    </div>
+
+
+    <!-- MODULE GRID -->
+
+    <div class="home-grid">
+
+
+        <!-- 1. AUDIO LAB -->
+
+        <article class="home-card">
+
+            <button
+                type="button"
+                class="home-card-main"
+                data-nav-module="audio-lab"
+            >
+
+                <span class="home-card-icon">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path d="M2 10v4 M6 6v12 M10 2v20 M14 5v14 M18 8v8 M22 11v2"/>
+                    </svg>
+
+                </span>
+
+                <span class="home-card-title">
+                    Audio Lab
+                </span>
+
+                <span class="home-card-description">
+                    Анализ музыки и мастеринг
+                </span>
+
+                <span class="home-card-footer">
+
+                    <span class="home-card-status">
+                        ALPHA
+                    </span>
+
+                    <span class="home-card-arrow">
+                        ↗
+                    </span>
+
+                </span>
+
+            </button>
+
+            <button
+                type="button"
+                class="home-info-button"
+                data-home-info
+                aria-label="Информация об Audio Lab"
+                aria-controls="homeInfoAudio"
+                aria-expanded="false"
+            >i</button>
+
+            <div
+                class="home-card-info"
+                id="homeInfoAudio"
+                hidden
+            >
+
+                <h3>Audio Lab</h3>
+
+                <p>
+                    Анализ BPM, тональности,
+                    громкости, частот и технических
+                    характеристик твоего трека.
+                </p>
+
+            </div>
+
+        </article>
+
+
+        <!-- 2. CHORD LAB -->
+
+        <article class="home-card">
+
+            <button
+                type="button"
+                class="home-card-main"
+                data-nav-module="chord-lab"
+            >
+
+                <span class="home-card-icon">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path d="M9 18V5l12-3v13 M9 9l12-3"/>
+                        <ellipse cx="6" cy="18" rx="3" ry="2"/>
+                        <ellipse cx="18" cy="15" rx="3" ry="2"/>
+                    </svg>
+
+                </span>
+
+                <span class="home-card-title">
+                    Chord Lab
+                </span>
+
+                <span class="home-card-description">
+                    Мелодии, ноты и аккорды
+                </span>
+
+                <span class="home-card-footer">
+
+                    <span class="home-card-status">
+                        PLANNED
+                    </span>
+
+                    <span class="home-card-arrow">
+                        ↗
+                    </span>
+
+                </span>
+
+            </button>
+
+            <button
+                type="button"
+                class="home-info-button"
+                data-home-info
+                aria-label="Информация о Chord Lab"
+                aria-controls="homeInfoChord"
+                aria-expanded="false"
+            >i</button>
+
+            <div
+                class="home-card-info"
+                id="homeInfoChord"
+                hidden
+            >
+
+                <h3>Chord Lab</h3>
+
+                <p>
+                    Распознавание мелодий,
+                    нот и аккордов.
+                    Piano Roll и экспорт MIDI.
+                </p>
+
+            </div>
+
+        </article>
+
+
+        <!-- 3. STEM LAB -->
+
+        <article class="home-card">
+
+            <button
+                type="button"
+                class="home-card-main"
+                data-nav-module="stem-lab"
+            >
+
+                <span class="home-card-icon">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path d="m12 2 10 5-10 5L2 7z M2 12l10 5 10-5 M2 17l10 5 10-5"/>
+                    </svg>
+
+                </span>
+
+                <span class="home-card-title">
+                    Stem Lab
+                </span>
+
+                <span class="home-card-description">
+                    Разделение аудиодорожек
+                </span>
+
+                <span class="home-card-footer">
+
+                    <span class="home-card-status">
+                        PLANNED
+                    </span>
+
+                    <span class="home-card-arrow">
+                        ↗
+                    </span>
+
+                </span>
+
+            </button>
+
+            <button
+                type="button"
+                class="home-info-button"
+                data-home-info
+                aria-label="Информация о Stem Lab"
+                aria-controls="homeInfoStem"
+                aria-expanded="false"
+            >i</button>
+
+            <div
+                class="home-card-info"
+                id="homeInfoStem"
+                hidden
+            >
+
+                <h3>Stem Lab</h3>
+
+                <p>
+                    Разделение музыки на вокал,
+                    ударные, бас и другие
+                    инструменты.
+                </p>
+
+            </div>
+
+        </article>
+
+
+        <!-- 4. AUDIO TOOLS -->
+
+        <article class="home-card">
+
+            <button
+                type="button"
+                class="home-card-main"
+                data-nav-module="audio-tools"
+            >
+
+                <span class="home-card-icon">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path d="M4 3v18 M12 3v18 M20 3v18 M1 8h6 M9 16h6 M17 10h6"/>
+                    </svg>
+
+                </span>
+
+                <span class="home-card-title">
+                    Audio Tools
+                </span>
+
+                <span class="home-card-description">
+                    Работа с аудиофайлами
+                </span>
+
+                <span class="home-card-footer">
+
+                    <span class="home-card-status">
+                        PLANNED
+                    </span>
+
+                    <span class="home-card-arrow">
+                        ↗
+                    </span>
+
+                </span>
+
+            </button>
+
+            <button
+                type="button"
+                class="home-info-button"
+                data-home-info
+                aria-label="Информация об Audio Tools"
+                aria-controls="homeInfoTools"
+                aria-expanded="false"
+            >i</button>
+
+            <div
+                class="home-card-info"
+                id="homeInfoTools"
+                hidden
+            >
+
+                <h3>Audio Tools</h3>
+
+                <p>
+                    Конвертация аудиофайлов,
+                    редактирование метаданных
+                    и создание музыкальных фрагментов.
+                </p>
+
+            </div>
+
+        </article>
+
+
+        <!-- 5. ARTIST HUB -->
+
+        <article class="home-card">
+
+            <button
+                type="button"
+                class="home-card-main"
+                data-nav-module="artist-hub"
+            >
+
+                <span class="home-card-icon">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <circle cx="12" cy="7" r="4"/>
+                        <path d="M4 22v-3a8 8 0 0 1 16 0v3"/>
+                    </svg>
+
+                </span>
+
+                <span class="home-card-title">
+                    Artist Hub
+                </span>
+
+                <span class="home-card-description">
+                    Управление карьерой артиста
+                </span>
+
+                <span class="home-card-footer">
+
+                    <span class="home-card-status">
+                        PLANNED
+                    </span>
+
+                    <span class="home-card-arrow">
+                        ↗
+                    </span>
+
+                </span>
+
+            </button>
+
+            <button
+                type="button"
+                class="home-info-button"
+                data-home-info
+                aria-label="Информация об Artist Hub"
+                aria-controls="homeInfoArtist"
+                aria-expanded="false"
+            >i</button>
+
+            <div
+                class="home-card-info"
+                id="homeInfoArtist"
+                hidden
+            >
+
+                <h3>Artist Hub</h3>
+
+                <p>
+                    Планирование релизов,
+                    проверка музыкальных материалов
+                    и управление финансами артиста.
+                </p>
+
+            </div>
+
+        </article>
+
+    </div>
+
+</section>
+
+<!-- END BACKSTAGE HOME -->
+
+        
         <!-- AUDIO LAB -->
 
         <section class="module-panel"
