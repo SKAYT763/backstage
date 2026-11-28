@@ -391,9 +391,16 @@ this.reducedMotion.addEventListener(
 
         const button = this.getActiveButton();
 
-        if (!button) return;
+        if (!button) {
 
+    this.nav.classList.remove(
+        "liquid-ready"
+    );
 
+    return;
+
+}
+       
         const width = button.offsetWidth;
 
         const height = button.offsetHeight;
