@@ -234,6 +234,10 @@ this.shell.classList.remove(
 
 this.applySidebarState();
 
+document.documentElement.classList.remove(
+    "desktop-precollapsed"
+);
+
 this.update();
 
 
