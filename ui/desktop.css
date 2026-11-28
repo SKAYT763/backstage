@@ -527,3 +527,66 @@ flex-shrink: 0;
     }
 
 }
+
+
+/* ========================================
+   11. EARLY SIDEBAR STATE
+   ======================================== */
+
+@media (min-width: 769px) {
+
+    html.desktop-precollapsed .app-shell {
+
+        grid-template-columns:
+            var(--desktop-sidebar-compact)
+            minmax(0, 1fr);
+
+        transition: none;
+
+    }
+
+
+    html.desktop-precollapsed
+    .desktop-sidebar-header {
+
+        justify-content: center;
+
+        padding: 0;
+
+    }
+
+
+    html.desktop-precollapsed
+    .desktop-sidebar-header
+    .workspace-label {
+
+        display: none;
+
+    }
+
+
+    html.desktop-precollapsed
+    .sidebar-toggle svg {
+
+        transform: rotate(180deg);
+
+        transition: none;
+
+    }
+
+
+    html.desktop-precollapsed
+    .workspace-nav
+    .nav-button span {
+
+        opacity: 0;
+
+        transform: translateX(-6px);
+
+        transition: none;
+
+        pointer-events: none;
+
+    }
+
+}
