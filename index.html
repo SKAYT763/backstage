@@ -9,6 +9,30 @@
     <title>BACKSTAGE by SKAYT — Artist Toolkit</title>
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 
+
+<script>
+    try {
+
+        if (
+            localStorage.getItem(
+                "backstageDesktopCollapsed"
+            ) === "true"
+        ) {
+
+            document.documentElement.classList.add(
+                "desktop-precollapsed"
+            );
+
+        }
+
+    } catch (error) {
+
+        /* Storage unavailable */
+
+    }
+</script>
+
+    
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="intro.css">
     <link rel="stylesheet" href="ui/navigation.css">
