@@ -220,15 +220,42 @@ export class DesktopUI {
         );
 
 
-        this.initialized = true;
+this.initialized = true;
 
-        this.applySidebarState();
 
-        this.update();
+/* Disable Initial Layout Animation */
+
+this.shell.classList.remove(
+    "desktop-layout-ready"
+);
+
+
+/* Restore Sidebar State */
+
+this.applySidebarState();
+
+this.update();
+
+
+/* Commit Initial Layout */
+
+this.shell.getBoundingClientRect();
+
+
+/* Enable Layout Animation */
+
+if (this.desktop.matches) {
+
+    this.shell.classList.add(
+        "desktop-layout-ready"
+    );
+
+}
+
 
     }
 
-
+   
     /* ====================================
        3. SIDEBAR STATE
        ==================================== */
@@ -451,23 +478,37 @@ export class DesktopUI {
     /* ====================================
        8. RESPONSIVE LAYOUT
        ==================================== */
+   
+handleLayoutChange() {
 
-    handleLayoutChange() {
+    this.pointerId = null;
 
-        this.pointerId = null;
+    this.spring.reset();
 
-        this.spring.reset();
+    this.shell.classList.remove(
+        "desktop-layout-ready"
+    );
 
-        this.nav.classList.remove(
-            "desktop-ready"
+    this.nav.classList.remove(
+        "desktop-ready"
+    );
+
+    this.applySidebarState();
+
+    this.update();
+
+    this.shell.getBoundingClientRect();
+
+    if (this.desktop.matches) {
+
+        this.shell.classList.add(
+            "desktop-layout-ready"
         );
-
-        this.applySidebarState();
-
-        this.update();
 
     }
 
+}
+   
 
     /* ====================================
        9. MOTION PREFERENCES
@@ -540,11 +581,16 @@ export class DesktopUI {
             "desktop-ready"
         );
 
-        this.shell.classList.remove(
-            "sidebar-collapsed"
-        );
 
-        this.indicator.remove();
+this.shell.classList.remove(
+    "sidebar-collapsed"
+);
+
+this.shell.classList.remove(
+    "desktop-layout-ready"
+);
+
+this.indicator.remove();
 
         this.pointerId = null;
 
