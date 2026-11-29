@@ -1,0 +1,230 @@
+
+/* ========================================
+   BACKSTAGE by SKAYT
+   Ripple Reveal Design System 1.0
+   ======================================== */
+
+
+/* ========================================
+   1. DESIGN TOKENS
+   ======================================== */
+
+:root {
+
+    --ripple-duration: 500ms;
+
+    --ripple-ease:
+        cubic-bezier(0.22, 1, 0.36, 1);
+
+    --ripple-blur: 22px;
+
+    --ripple-radius: 16px;
+
+    --ripple-accent: #A78BFA;
+
+}
+
+
+/* ========================================
+   2. RIPPLE CONTAINER
+   ======================================== */
+
+.ripple-ready {
+
+    position: relative;
+
+    isolation: isolate;
+
+    overflow: hidden;
+
+    --ripple-x: calc(100% - 35px);
+    --ripple-y: 35px;
+    --ripple-size: 150%;
+
+}
+
+
+/* ========================================
+   3. INFORMATION SURFACE
+   ======================================== */
+
+.ripple-ready .home-card-info {
+
+    position: absolute;
+
+    inset: 0;
+
+    z-index: 2;
+
+    border-radius: var(--ripple-radius);
+
+    background: linear-gradient(
+        145deg,
+        #45345D,
+        #30243F 55%,
+        #241D32
+    );
+
+    box-shadow:
+        inset 0 1px 2px
+        rgba(230, 212, 255, 0.18);
+
+    clip-path: circle(
+        0px at
+        var(--ripple-x)
+        var(--ripple-y)
+    );
+
+    visibility: hidden;
+
+    pointer-events: none;
+
+    overflow-y: auto;
+
+    transition:
+
+        clip-path
+        var(--ripple-duration)
+        var(--ripple-ease),
+
+        visibility
+        0s
+        var(--ripple-duration);
+
+}
+
+
+/* ========================================
+   4. GLASS SURFACE
+   ======================================== */
+
+@supports (backdrop-filter: blur(1px)) {
+
+    .ripple-ready .home-card-info {
+
+        background: linear-gradient(
+            145deg,
+            rgba(69, 52, 93, 0.96),
+            rgba(48, 36, 63, 0.96) 55%,
+            rgba(36, 29, 50, 0.96)
+        );
+
+        backdrop-filter:
+            blur(var(--ripple-blur))
+            saturate(160%);
+
+    }
+
+}
+
+
+/* ========================================
+   5. OPEN STATE
+   ======================================== */
+
+.ripple-ready.ripple-open
+.home-card-info {
+
+    clip-path: circle(
+        var(--ripple-size) at
+        var(--ripple-x)
+        var(--ripple-y)
+    );
+
+    visibility: visible;
+
+    pointer-events: auto;
+
+    transition:
+
+        clip-path
+        var(--ripple-duration)
+        var(--ripple-ease),
+
+        visibility 0s;
+
+}
+
+
+/* ========================================
+   6. INFORMATION BUTTON
+   ======================================== */
+
+.ripple-ready .home-info-button {
+
+    z-index: 3;
+
+    transition:
+
+        background 180ms ease,
+
+        border-color 180ms ease,
+
+        color 180ms ease,
+
+        transform 180ms ease;
+
+}
+
+.ripple-ready.ripple-open
+.home-info-button {
+
+    background:
+        rgba(167, 139, 250, 0.20);
+
+    border-color:
+        rgba(194, 161, 255, 0.55);
+
+    color: #F5F5F5;
+
+    transform: rotate(90deg);
+
+}
+
+.ripple-ready.ripple-pinned
+.home-info-button {
+
+    background:
+        rgba(167, 139, 250, 0.32);
+
+    border-color:
+        rgba(194, 161, 255, 0.80);
+
+}
+
+
+/* ========================================
+   7. INFORMATION TYPOGRAPHY
+   ======================================== */
+
+.ripple-ready .home-card-info h3 {
+
+    color: #D5C3FF;
+
+}
+
+.ripple-ready .home-card-info p {
+
+    color: #F5F5F5;
+
+}
+
+
+/* ========================================
+   8. REDUCED MOTION
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ripple-ready .home-card-info,
+
+    .ripple-ready.ripple-open
+    .home-card-info,
+
+    .ripple-ready .home-info-button {
+
+        transition: none;
+
+    }
+
+}
