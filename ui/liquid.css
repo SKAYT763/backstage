@@ -125,7 +125,9 @@
 
     
 .workspace-sidebar {
-
+   
+   overflow: hidden;
+   
     position: fixed;
 
     top: auto;
