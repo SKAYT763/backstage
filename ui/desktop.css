@@ -12,18 +12,18 @@
 :root {
 
     --desktop-sidebar-width: 205px;
-    --desktop-sidebar-compact: 64px;
+    --desktop-sidebar-compact: 52px;
 
     --desktop-sidebar-padding: 4px;
     --desktop-nav-gap: 4px;
 
     --desktop-radius: 28px;
-    --desktop-compact-radius: 32px;
+    --desktop-compact-radius: 26px;
 
     --desktop-button-radius: 28px;
     --desktop-button-height: 42px;
 
-    --desktop-circle-size: 54px;
+    --desktop-circle-size: 42px;
     --desktop-icon-size: 21px;
 
     --desktop-motion: 420ms;
@@ -612,31 +612,29 @@ flex-shrink: 0;
 
 @media (min-width: 769px) {
 
+   
     /* Geometry Variables */
 
-    .app-shell {
+.app-shell {
 
-        --desktop-row-height:
-            var(--desktop-button-height);
+    --desktop-row-height:
+        var(--desktop-button-height);
 
-        --desktop-surface-radius:
-            var(--desktop-button-radius);
+    --desktop-surface-radius:
+        var(--desktop-button-radius);
 
-    }
-
-
-    .app-shell.sidebar-collapsed,
-
-    html.desktop-precollapsed .app-shell {
-
-        --desktop-row-height:
-            var(--desktop-circle-size);
-
-        --desktop-surface-radius: 50%;
-
-    }
+}
 
 
+.app-shell.sidebar-collapsed,
+
+html.desktop-precollapsed .app-shell {
+
+    --desktop-surface-radius: 50%;
+
+}
+
+   
     /* Sidebar Geometry */
 
     .workspace-sidebar {
@@ -695,7 +693,7 @@ flex-shrink: 0;
 
         height: var(--desktop-row-height);
 
-        padding: 0 15.5px;
+        padding: 0 9.5px;
 
         justify-content: flex-start;
 
