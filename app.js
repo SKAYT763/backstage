@@ -1,7 +1,7 @@
 
 /* =====================================
    BACKSTAGE by SKAYT
-   v0.1 ALPHA
+   v0.2.1 ALPHA
    Основная логика приложения
    ===================================== */
 
@@ -10,6 +10,7 @@ import { NavigationEngine } from "./ui/navigation.js";
 import { LiquidUI } from "./ui/liquid.js";
 import { DesktopUI } from "./ui/desktop.js";
 import { HomeUI } from "./ui/home.js";
+import { SmartHelp } from "./ui/help.js";
 
 const audioCore = new AudioCore();
 
@@ -34,7 +35,7 @@ let analysisRequestId = 0;
 /* 3. Очистка предыдущего файла */
 
 function resetAudio() {
-   
+
     analysisRequestId++;
     audioCore.clear();
     audioPlayer.pause();
@@ -195,12 +196,12 @@ audioPlayer.addEventListener("loadedmetadata", function () {
 
         const duration = formatDuration(audioPlayer.duration);
 
-       audioStats.insertBefore(
-    document.createTextNode(
-        ` | Длительность: ${duration}`
-    ),
-    audioStats.querySelector("div")
-);
+        audioStats.insertBefore(
+            document.createTextNode(
+                ` | Длительность: ${duration}`
+            ),
+            audioStats.querySelector("div")
+        );
     }
 });
 
@@ -216,7 +217,6 @@ audioPlayer.addEventListener("error", function () {
         alert("Не удалось открыть аудиофайл. Возможно, файл повреждён или его кодек не поддерживается браузером.");
     }
 });
-
 
 
 /* 8. Анимация фирменного логотипа */
@@ -358,7 +358,6 @@ liquidUI.init();
 console.log("BACKSTAGE Liquid UI 1.1: Ready");
 
 
-
 /* ========================================
    11. DESKTOP STUDIO ENGINE
    ======================================== */
@@ -373,7 +372,7 @@ console.log(
 
 
 /* ========================================
-   12. BACKSTAGE HOME ENGINE
+   12. BACKSTAGE HOME ENGINE 1.1
    ======================================== */
 
 const homeUI = new HomeUI(navigation);
@@ -381,5 +380,18 @@ const homeUI = new HomeUI(navigation);
 homeUI.init();
 
 console.log(
-    "BACKSTAGE Home 1.0: Ready"
+    "BACKSTAGE Home 1.1: Ready"
+);
+
+
+/* ========================================
+   13. SMART HELP ENGINE 1.0
+   ======================================== */
+
+const smartHelp = new SmartHelp();
+
+smartHelp.init();
+
+console.log(
+    "BACKSTAGE Smart Help 1.0: Ready"
 );
