@@ -59,6 +59,13 @@
 }
 
 
+/* 2.1. Workspace Layout Stability */
+
+html {
+    scrollbar-gutter: stable;
+}
+
+
 /* 3. Основные настройки страницы */
 
 body {
