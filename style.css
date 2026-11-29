@@ -15,6 +15,9 @@
     --muted: #92929F;
     --border: #33333D;
     --radius: 20px;
+   --workspace-max-width: 1600px;
+   --workspace-padding: 24px;
+   --workspace-mobile-padding: 16px;
 }
 
 
@@ -499,4 +502,47 @@ input, textarea, [contenteditable="true"] {
 
 .footer-dot {
     color: #A78BFA;
+}
+
+/* ========================================
+   20. Workspace Alignment
+   ======================================== */
+
+.header,
+footer {
+    width: 100%;
+    max-width: var(--workspace-max-width);
+
+    padding-left: var(--workspace-padding);
+    padding-right: var(--workspace-padding);
+}
+
+
+/* Desktop Workspace */
+
+@media (min-width: 769px) {
+
+    .header {
+        padding-top: 16px;
+        padding-bottom: 16px;
+    }
+
+    footer {
+        padding-top: 16px;
+        padding-bottom: 16px;
+    }
+
+}
+
+
+/* Mobile Workspace */
+
+@media (max-width: 768px) {
+
+    .header,
+    footer {
+        padding-left: var(--workspace-mobile-padding);
+        padding-right: var(--workspace-mobile-padding);
+    }
+
 }
