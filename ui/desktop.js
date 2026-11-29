@@ -1,7 +1,7 @@
 
 /* ========================================
    BACKSTAGE by SKAYT
-   Desktop Studio Engine 1.0
+   Desktop Studio Engine 1.1.1
    ======================================== */
 
 import { SpringPhysics } from "./spring.js";
@@ -24,6 +24,9 @@ export class DesktopUI {
 
         this.spring = null;
         this.observer = null;
+       this.resizeObserver = null;
+       
+       this.morphTimer = null;
 
         this.initialized = false;
         this.collapsed = false;
@@ -176,7 +179,22 @@ export class DesktopUI {
 
         });
 
+       
+       /* Observe Live Navigation Geometry */
 
+this.resizeObserver =
+    new ResizeObserver(this.update);
+
+this.resizeObserver.observe(this.nav);
+
+this.nav.querySelectorAll(".nav-button")
+    .forEach(button => {
+
+        this.resizeObserver.observe(button);
+
+    });
+
+       
         /* Event Listeners */
 
         this.toggle.addEventListener(
@@ -305,35 +323,86 @@ if (this.desktop.matches) {
     /* ====================================
        4. TOGGLE SIDEBAR
        ==================================== */
+    
+toggleSidebar() {
 
-    toggleSidebar() {
-
-        if (!this.desktop.matches) return;
-
-        this.collapsed = !this.collapsed;
-
-        this.applySidebarState();
+    if (!this.desktop.matches) return;
 
 
-        try {
+    /* Reset Previous Spring State */
 
-            localStorage.setItem(
+    this.pointerId = null;
 
-                this.storageKey,
+    this.spring.reset();
 
-                String(this.collapsed)
 
+    /* Cancel Previous Morph Timer */
+
+    clearTimeout(this.morphTimer);
+
+
+    /* Enable Live Geometry Tracking */
+
+    this.shell.classList.add(
+        "desktop-morphing"
+    );
+
+
+    /* Change Sidebar State */
+
+    this.collapsed = !this.collapsed;
+
+    this.applySidebarState();
+
+    this.update();
+
+
+    /* Finish Geometry Transition */
+
+    if (this.reducedMotion.matches) {
+
+        this.shell.classList.remove(
+            "desktop-morphing"
+        );
+
+    } else {
+
+        this.morphTimer = setTimeout(() => {
+
+            this.update();
+
+            this.shell.classList.remove(
+                "desktop-morphing"
             );
 
-        } catch (error) {
+            this.morphTimer = null;
 
-            /* Storage may be unavailable */
-
-        }
+        }, 460);
 
     }
 
 
+    /* Save Preference */
+
+    try {
+
+        localStorage.setItem(
+
+            this.storageKey,
+
+            String(this.collapsed)
+
+        );
+
+    } catch (error) {
+
+        /* Storage may be unavailable */
+
+    }
+
+}
+
+   
     /* ====================================
        5. UPDATE CAPSULE POSITION
        ==================================== */
@@ -403,6 +472,10 @@ if (this.desktop.matches) {
 
         if (
             !this.desktop.matches ||
+           
+           this.shell.classList.contains(
+              "desktop-morphing"
+           ) ||
 
             this.reducedMotion.matches ||
 
@@ -423,17 +496,28 @@ if (this.desktop.matches) {
         this.pointerId = event.pointerId;
 
 
-        this.spring.setTarget(
+        /* Adaptive Spring Physics */
 
-            0.82,
+const scaleX = this.collapsed
+    ? 0.82
+    : 0.94;
 
-            0.82,
+const scaleY = this.collapsed
+    ? 0.82
+    : 0.89;
 
-            550,
 
-            44
+this.spring.setTarget(
 
-        );
+    scaleX,
+
+    scaleY,
+
+    550,
+
+    44
+
+);
 
     }
 
@@ -485,6 +569,14 @@ if (this.desktop.matches) {
    
 handleLayoutChange() {
 
+clearTimeout(this.morphTimer);
+
+this.morphTimer = null;
+
+this.shell.classList.remove(
+    "desktop-morphing"
+);
+   
     this.pointerId = null;
 
     this.spring.reset();
@@ -520,11 +612,21 @@ handleLayoutChange() {
 
     handleMotionPreference() {
 
-        this.pointerId = null;
+    this.pointerId = null;
 
-        this.spring.reset();
+    this.spring.reset();
 
-    }
+    clearTimeout(this.morphTimer);
+
+    this.morphTimer = null;
+
+    this.shell.classList.remove(
+        "desktop-morphing"
+    );
+
+    this.update();
+
+}
 
 
     /* ====================================
@@ -536,6 +638,16 @@ handleLayoutChange() {
         if (!this.initialized) return;
 
         this.observer?.disconnect();
+
+       this.resizeObserver?.disconnect();
+
+clearTimeout(this.morphTimer);
+
+this.morphTimer = null;
+
+this.shell.classList.remove(
+    "desktop-morphing"
+);
 
         this.spring?.destroy();
 
