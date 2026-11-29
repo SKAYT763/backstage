@@ -1,7 +1,7 @@
 
 /* ========================================
    BACKSTAGE by SKAYT
-   Home Design System 1.0
+   Home Design System 1.2
    ======================================== */
 
 
@@ -11,14 +11,37 @@
 
 :root {
 
+    /* Brand */
+
     --home-accent: #A78BFA;
     --home-text: #F5F5F5;
     --home-muted: #B7ACCB;
 
-    --home-radius: 16px;
+
+    /* Glass Material */
+
+    --home-radius: 28px;
     --home-blur: 22px;
 
     --home-border: rgba(194, 161, 255, 0.25);
+
+
+    /* Card Geometry */
+
+    --home-card-height: 160px;
+
+    --home-card-padding: 24px;
+    --home-card-mobile-padding: 16px;
+
+    --home-grid-gap: 16px;
+    --home-grid-mobile-gap: 12px;
+
+    --home-card-content-gap: 6px;
+
+    --home-desktop-title-size: 36px;
+
+
+    /* Motion */
 
     --home-motion: 180ms;
 
@@ -43,7 +66,7 @@
 
 .home-hero {
 
-    padding: 28px 0 36px;
+    padding: 24px 0 28px;
 
 }
 
@@ -55,13 +78,13 @@
     font-weight: 600;
     letter-spacing: 3px;
 
-    margin: 0 0 18px;
+    margin: 0 0 12px;
 
 }
 
 .home-title {
 
-    font-size: clamp(32px, 5vw, 64px);
+    font-size: var(--home-desktop-title-size);
 
     font-weight: 700;
     line-height: 1.08;
@@ -88,13 +111,14 @@
     font-size: 14px;
     line-height: 1.6;
 
-    margin: 20px 0 0;
+    margin: 12px 0 0;
 
 }
 
 
 /* ========================================
    4. MODULE GRID
+   Adaptive Grid System 1.2
    ======================================== */
 
 .home-grid {
@@ -102,15 +126,23 @@
     display: grid;
 
     grid-template-columns:
-        repeat(2, minmax(0, 1fr));
+        repeat(6, minmax(0, 1fr));
 
-    gap: 16px;
+    gap: var(--home-grid-gap);
 
 }
 
-.home-card:last-child {
 
-    grid-column: 1 / -1;
+.home-grid > .home-card {
+
+    grid-column: span 2;
+
+}
+
+
+.home-grid > .home-card:nth-child(n+4) {
+
+    grid-column: span 3;
 
 }
 
@@ -122,9 +154,11 @@
 .home-card {
 
     position: relative;
+   display: flex;
+flex-direction: column;
 
     min-width: 0;
-    min-height: 200px;
+    min-height: var(--home-card-height);
 
     border: 1px solid var(--home-border);
 
@@ -192,14 +226,20 @@
     display: flex;
     flex-direction: column;
 
+    flex: 1;
+
     align-items: flex-start;
 
-    gap: 12px;
+    gap: var(--home-card-content-gap);
 
     width: 100%;
-    min-height: 200px;
+    min-width: 0;
 
-    padding: 24px;
+    min-height: calc(
+        var(--home-card-height) - 2px
+    );
+
+    padding: var(--home-card-padding);
 
     background: transparent;
     border: none;
@@ -238,6 +278,7 @@
 
     width: 44px;
     height: 44px;
+   flex-shrink: 0;
 
     border-radius: 12px;
 
@@ -275,6 +316,9 @@
 
     color: var(--home-text);
 
+   line-height: 1.2;
+overflow-wrap: anywhere;
+
 }
 
 .home-card-description {
@@ -285,6 +329,8 @@
     line-height: 1.5;
 
     color: var(--home-muted);
+
+   overflow-wrap: anywhere;
 
 }
 
@@ -299,7 +345,7 @@
 
     margin-top: auto;
 
-    padding-top: 8px;
+    padding-top: 2px;
 
 }
 
@@ -314,9 +360,35 @@
 
 .home-card-arrow {
 
-    font-size: 22px;
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 22px;
+    height: 22px;
+
+    flex-shrink: 0;
 
     color: var(--home-accent);
+
+}
+
+
+.home-card-arrow svg {
+
+    display: block;
+
+    width: 20px;
+    height: 20px;
+
+    fill: none;
+    stroke: currentColor;
+
+    stroke-width: 1.7;
+
+    stroke-linecap: round;
+    stroke-linejoin: round;
 
 }
 
