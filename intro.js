@@ -99,7 +99,7 @@
         </div>
 
         <div class="intro-version">
-            V.0.1 ALPHA
+            V.0.2.1 ALPHA
         </div>
 
     `;
