@@ -1,0 +1,565 @@
+
+/* ========================================
+   BACKSTAGE by SKAYT
+   Smart Help Design System 1.0
+   ======================================== */
+
+
+/* ========================================
+   1. DESIGN TOKENS
+   ======================================== */
+
+:root {
+
+    --help-accent: #A78BFA;
+
+    --help-text: #F5F5F5;
+
+    --help-muted: #C4B8D5;
+
+    --help-radius: 16px;
+
+    --help-blur: 22px;
+
+    --help-duration: 180ms;
+
+    --help-ease:
+        cubic-bezier(0.22, 1, 0.36, 1);
+
+    --help-width: 320px;
+
+    --help-z-index: 2000;
+
+}
+
+
+/* ========================================
+   2. LABEL WITH HELP BUTTON
+   ======================================== */
+
+.help-label {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    min-width: 0;
+
+}
+
+.help-label > h1,
+
+.help-label > h3 {
+
+    margin: 0;
+
+}
+
+
+/* ========================================
+   3. HELP TRIGGER
+   ======================================== */
+
+.help-trigger {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 24px;
+
+    height: 24px;
+
+    padding: 0;
+
+    border-radius: 50%;
+
+    border: 1px solid
+        rgba(167, 139, 250, 0.35);
+
+    background:
+        rgba(167, 139, 250, 0.08);
+
+    color: #CDB9FF;
+
+    font-family: inherit;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    line-height: 1;
+
+    cursor: pointer;
+
+    touch-action: manipulation;
+
+    transition:
+
+        background var(--help-duration) ease,
+
+        border-color var(--help-duration) ease,
+
+        color var(--help-duration) ease;
+
+}
+
+
+@media (hover: hover) and (pointer: fine) {
+
+    .help-trigger:hover {
+
+        background:
+            rgba(167, 139, 250, 0.20);
+
+        border-color:
+            rgba(194, 161, 255, 0.65);
+
+    }
+
+}
+
+
+.help-trigger[aria-expanded="true"] {
+
+    background:
+        rgba(167, 139, 250, 0.24);
+
+    border-color:
+        rgba(194, 161, 255, 0.70);
+
+    color: #FFFFFF;
+
+}
+
+
+/* ========================================
+   4. KEYBOARD FOCUS
+   ======================================== */
+
+.help-trigger:focus-visible,
+
+.smart-help-close:focus-visible,
+
+.smart-help-more:focus-visible {
+
+    outline: 2px solid
+        var(--help-accent);
+
+    outline-offset: 3px;
+
+}
+
+
+/* ========================================
+   5. FLOATING HELP SURFACE
+   ======================================== */
+
+.smart-help {
+
+    position: fixed;
+
+    top: 0;
+
+    left: 0;
+
+    z-index: var(--help-z-index);
+
+    box-sizing: border-box;
+
+    width: var(--help-width);
+
+    max-width: calc(100vw - 24px);
+
+    max-height: calc(100dvh - 24px);
+
+    padding: 16px;
+
+    overflow-y: auto;
+
+    overscroll-behavior: contain;
+
+    border: 1px solid
+        rgba(194, 161, 255, 0.32);
+
+    border-radius: var(--help-radius);
+
+    background: linear-gradient(
+        145deg,
+        #382D49,
+        #251F32
+    );
+
+    box-shadow:
+
+        0 12px 40px
+        rgba(0, 0, 0, 0.35),
+
+        inset 0 1px 1px
+        rgba(255, 255, 255, 0.12);
+
+    color: var(--help-text);
+
+    text-align: left;
+
+    opacity: 0;
+
+    visibility: hidden;
+
+    pointer-events: none;
+
+    transform: scale(0.96);
+
+    transform-origin: top left;
+
+    transition:
+
+        opacity
+        var(--help-duration)
+        var(--help-ease),
+
+        transform
+        var(--help-duration)
+        var(--help-ease),
+
+        visibility
+        0s
+        var(--help-duration);
+
+}
+
+
+/* ========================================
+   6. GLASS ENHANCEMENT
+   ======================================== */
+
+@supports (backdrop-filter: blur(1px)) {
+
+    .smart-help {
+
+        background: linear-gradient(
+            145deg,
+            rgba(56, 45, 73, 0.97),
+            rgba(37, 31, 50, 0.97)
+        );
+
+        backdrop-filter:
+            blur(var(--help-blur))
+            saturate(150%);
+
+    }
+
+}
+
+
+/* ========================================
+   7. OPEN STATE
+   ======================================== */
+
+.smart-help.is-open {
+
+    opacity: 1;
+
+    visibility: visible;
+
+    pointer-events: auto;
+
+    transform: scale(1);
+
+    transition:
+
+        opacity
+        var(--help-duration)
+        var(--help-ease),
+
+        transform
+        var(--help-duration)
+        var(--help-ease),
+
+        visibility 0s;
+
+}
+
+
+.smart-help[data-placement="top"] {
+
+    transform-origin: bottom left;
+
+}
+
+
+.smart-help[data-placement="bottom"] {
+
+    transform-origin: top left;
+
+}
+
+
+/* ========================================
+   8. HELP HEADER
+   ======================================== */
+
+.smart-help-header {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    margin-bottom: 12px;
+
+}
+
+
+.smart-help-icon {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 24px;
+
+    height: 24px;
+
+    border-radius: 50%;
+
+    background:
+        rgba(167, 139, 250, 0.12);
+
+    color: var(--help-accent);
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+}
+
+
+.smart-help-title {
+
+    flex: 1;
+
+    min-width: 0;
+
+    margin: 0;
+
+    color: #D5C3FF;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    line-height: 1.4;
+
+}
+
+
+.smart-help-close {
+
+    flex-shrink: 0;
+
+    width: 26px;
+
+    height: 26px;
+
+    padding: 0;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background: transparent;
+
+    color: var(--help-muted);
+
+    font-size: 20px;
+
+    line-height: 1;
+
+    cursor: pointer;
+
+}
+
+
+.smart-help-close:hover {
+
+    background:
+        rgba(167, 139, 250, 0.12);
+
+    color: #FFFFFF;
+
+}
+
+
+/* ========================================
+   9. HELP DESCRIPTION
+   ======================================== */
+
+.smart-help-description {
+
+    margin: 0;
+
+    font-size: 13px;
+
+    line-height: 1.65;
+
+    color: var(--help-text);
+
+    overflow-wrap: anywhere;
+
+}
+
+
+/* ========================================
+   10. MORE DETAILS BUTTON
+   ======================================== */
+
+.smart-help-more {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 10px;
+
+    width: 100%;
+
+    margin-top: 14px;
+
+    padding: 12px 0 0;
+
+    border: none;
+
+    border-top: 1px solid
+        rgba(194, 161, 255, 0.20);
+
+    background: transparent;
+
+    color: #CDB9FF;
+
+    font-family: inherit;
+
+    font-size: 12px;
+
+    font-weight: 500;
+
+    text-align: left;
+
+    cursor: pointer;
+
+}
+
+
+.smart-help-more svg {
+
+    width: 16px;
+
+    height: 16px;
+
+    fill: none;
+
+    stroke: currentColor;
+
+    stroke-width: 1.6;
+
+    stroke-linecap: round;
+
+    stroke-linejoin: round;
+
+    transition:
+        transform var(--help-duration) ease;
+
+}
+
+
+.smart-help-more[aria-expanded="true"] svg {
+
+    transform: rotate(180deg);
+
+}
+
+
+/* ========================================
+   11. EXTENDED INFORMATION
+   ======================================== */
+
+.smart-help-details {
+
+    margin: 12px 0 0;
+
+    color: var(--help-muted);
+
+    font-size: 12px;
+
+    line-height: 1.65;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+/* ========================================
+   12. MOBILE ADAPTATION
+   ======================================== */
+
+@media (max-width: 768px) {
+
+    .help-trigger {
+
+        width: 30px;
+
+        height: 30px;
+
+        font-size: 13px;
+
+    }
+
+    .smart-help {
+
+        max-width: calc(100vw - 24px);
+
+        padding: 16px;
+
+    }
+
+    .smart-help-description {
+
+        font-size: 13px;
+
+    }
+
+}
+
+
+/* ========================================
+   13. REDUCED MOTION
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .smart-help,
+
+    .smart-help.is-open,
+
+    .help-trigger,
+
+    .smart-help-more svg {
+
+        transition: none;
+
+    }
+
+}
