@@ -232,3 +232,120 @@
     }
 
 }
+
+
+/* ========================================
+   9. SOFT EDGE FADE
+   ======================================== */
+
+@property --ripple-progress {
+
+    syntax: "<length>";
+
+    inherits: false;
+
+    initial-value: 0px;
+
+}
+
+
+:root {
+
+    --ripple-feather: 32px;
+
+}
+
+
+/* ========================================
+   9.1 RADIAL FADE MASK
+   ======================================== */
+
+@supports (mask-image: radial-gradient(black, transparent)) {
+
+    .ripple-ready .home-card-info {
+
+        --ripple-progress: 0px;
+
+        clip-path: none;
+
+        mask-image: radial-gradient(
+
+            circle at
+            var(--ripple-x)
+            var(--ripple-y),
+
+            #000 0px,
+
+            #000 max(
+                0px,
+                calc(
+                    var(--ripple-progress)
+                    - var(--ripple-feather)
+                )
+            ),
+
+            transparent
+            var(--ripple-progress)
+
+        );
+
+        mask-repeat: no-repeat;
+
+        mask-size: 100% 100%;
+
+        transition:
+
+            --ripple-progress
+            var(--ripple-duration)
+            var(--ripple-ease),
+
+            visibility
+            0s
+            var(--ripple-duration);
+
+    }
+
+
+    /* ====================================
+       9.2 OPEN STATE
+       ==================================== */
+
+    .ripple-ready.ripple-open
+    .home-card-info {
+
+        --ripple-progress: calc(
+            var(--ripple-size)
+            + var(--ripple-feather)
+        );
+
+        clip-path: none;
+
+        transition:
+
+            --ripple-progress
+            var(--ripple-duration)
+            var(--ripple-ease),
+
+            visibility 0s;
+
+    }
+
+
+    /* ====================================
+       9.3 REDUCED MOTION
+       ==================================== */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .ripple-ready .home-card-info,
+
+        .ripple-ready.ripple-open
+        .home-card-info {
+
+            transition: none;
+
+        }
+
+    }
+
+}
