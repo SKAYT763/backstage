@@ -464,13 +464,17 @@ overflow-wrap: anywhere;
     display: flex;
     flex-direction: column;
 
-    justify-content: center;
+    justify-content: flex-start;
 
-    gap: 12px;
+gap: 8px;
 
-    padding: 24px;
+padding: var(--home-card-padding);
 
-    padding-right: 64px;
+padding-top: 56px;
+
+overflow-y: auto;
+
+overflow-wrap: anywhere;
 
     border-radius: var(--home-radius);
 
@@ -490,6 +494,8 @@ overflow-wrap: anywhere;
 
     margin: 0;
 
+   flex-shrink: 0;
+
 }
 
 .home-card-info p {
@@ -500,6 +506,8 @@ overflow-wrap: anywhere;
     line-height: 1.6;
 
     margin: 0;
+
+   flex-shrink: 0;
 
 }
 
@@ -527,6 +535,7 @@ overflow-wrap: anywhere;
 
 /* ========================================
    12. MOBILE LAYOUT
+   Compact Glass Edition 1.2
    ======================================== */
 
 @media (max-width: 768px) {
@@ -537,31 +546,48 @@ overflow-wrap: anywhere;
 
     }
 
+
     .home-title {
+
+        font-size: clamp(32px, 5vw, 64px);
 
         letter-spacing: -1px;
 
     }
 
+
     .home-grid {
 
-        gap: 12px;
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: var(--home-grid-mobile-gap);
 
     }
+
+
+    .home-grid > .home-card,
+
+    .home-grid > .home-card:nth-child(n+4) {
+
+        grid-column: span 1;
+
+    }
+
+
+    .home-grid > .home-card:last-child {
+
+        grid-column: 1 / -1;
+
+    }
+
 
     .home-card-main {
 
-        padding: 16px;
-
-        min-height: 190px;
+        padding: var(--home-card-mobile-padding);
 
     }
 
-    .home-card {
-
-        min-height: 190px;
-
-    }
 
     .home-card-title {
 
@@ -569,11 +595,13 @@ overflow-wrap: anywhere;
 
     }
 
+
     .home-card-description {
 
         font-size: 12px;
 
     }
+
 
     .home-info-button {
 
@@ -582,24 +610,16 @@ overflow-wrap: anywhere;
 
     }
 
+
     .home-card-info {
 
-        padding: 16px;
+        padding: var(--home-card-mobile-padding);
+
         padding-top: 48px;
 
         justify-content: flex-start;
 
         overflow-y: auto;
-
-    }
-
-}
-
-@media (max-width: 360px) {
-
-    .home-grid {
-
-        grid-template-columns: minmax(0, 1fr);
 
     }
 
