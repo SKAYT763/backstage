@@ -1,7 +1,7 @@
 
 /* ========================================
    BACKSTAGE by SKAYT
-   Desktop Studio 1.0
+   Desktop Studio 1.1
    ======================================== */
 
 
@@ -11,11 +11,16 @@
 
 :root {
 
-    --desktop-sidebar-width: 230px;
-    --desktop-sidebar-compact: 72px;
+    --desktop-sidebar-width: 205px;
+    --desktop-sidebar-compact: 64px;
 
-    --desktop-radius: 20px;
-    --desktop-button-radius: 12px;
+    --desktop-radius: 28px;
+    --desktop-compact-radius: 32px;
+
+    --desktop-button-radius: 28px;
+    --desktop-button-height: 42px;
+
+    --desktop-circle-size: 40px;
 
     --desktop-motion: 420ms;
 
@@ -49,9 +54,9 @@
             var(--desktop-sidebar-width)
             minmax(0, 1fr);
 
-        max-width: 1600px;
+       max-width: var(--workspace-max-width);
 
-        gap: 24px;
+       gap: var(--workspace-padding);
 
         transition: none;
     }
@@ -289,7 +294,7 @@
 
         width: 100%;
 
-        height: 48px;
+       height: var(--desktop-button-height);
 
         min-width: 0;
 
@@ -386,7 +391,7 @@ flex-shrink: 0;
         left: 0;
 
         width: 100%;
-        height: 48px;
+       height: var(--desktop-button-height);
 
         z-index: 1;
 
@@ -586,6 +591,167 @@ flex-shrink: 0;
         transition: none;
 
         pointer-events: none;
+
+    }
+
+}
+
+
+/* ========================================
+   12. FULL CAPSULE MORPH
+   Desktop Studio 1.1
+   ======================================== */
+
+@media (min-width: 769px) {
+
+    /* Sidebar Geometry */
+
+    .workspace-sidebar {
+
+        border-radius:
+            var(--desktop-radius);
+
+    }
+
+
+    .sidebar-collapsed .workspace-sidebar,
+
+    html.desktop-precollapsed
+    .workspace-sidebar {
+
+        border-radius:
+            var(--desktop-compact-radius);
+
+    }
+
+
+    /* Collapse Button */
+
+    .sidebar-toggle {
+
+        border-radius: 50%;
+
+    }
+
+
+    /* Stable Icon Alignment */
+
+    .workspace-nav .nav-button,
+
+    .sidebar-collapsed
+    .workspace-nav .nav-button {
+
+        padding: 0 9.5px;
+
+        justify-content: flex-start;
+
+        gap: 12px;
+
+    }
+
+
+    /* Prevent Double Active Background */
+
+    .workspace-nav.desktop-ready
+    .nav-button.is-active {
+
+        background: transparent;
+
+        border-color: transparent;
+
+    }
+
+
+    /* Capsule Surface Geometry */
+
+    .desktop-surface {
+
+        width: 100%;
+
+        height: 100%;
+
+        margin: 0;
+
+        border-radius:
+            var(--desktop-button-radius);
+
+    }
+
+
+    /* Compact Circle Geometry */
+
+    .sidebar-collapsed .desktop-surface,
+
+    html.desktop-precollapsed
+    .desktop-surface {
+
+        width: var(--desktop-circle-size);
+
+        height: var(--desktop-circle-size);
+
+        margin-left: 1px;
+
+        margin-top: 1px;
+
+        border-radius: 50%;
+
+    }
+
+
+    /* Enable Geometry Animation */
+
+    .app-shell.desktop-layout-ready
+    .workspace-sidebar {
+
+        transition:
+            border-radius
+            var(--desktop-motion)
+            var(--desktop-ease);
+
+    }
+
+
+    .app-shell.desktop-layout-ready
+    .desktop-surface {
+
+        transition:
+
+            width
+            var(--desktop-motion)
+            var(--desktop-ease),
+
+            height
+            var(--desktop-motion)
+            var(--desktop-ease),
+
+            margin-left
+            var(--desktop-motion)
+            var(--desktop-ease),
+
+            margin-top
+            var(--desktop-motion)
+            var(--desktop-ease),
+
+            border-radius
+            var(--desktop-motion)
+            var(--desktop-ease);
+
+    }
+
+}
+
+
+/* Full Capsule Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .app-shell.desktop-layout-ready
+    .workspace-sidebar,
+
+    .app-shell.desktop-layout-ready
+    .desktop-surface {
+
+        transition: none;
 
     }
 
