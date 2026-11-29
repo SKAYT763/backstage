@@ -1,7 +1,7 @@
 
 /* ========================================
    BACKSTAGE by SKAYT
-   Liquid UI Engine 1.1
+   Liquid UI Engine 2.0
    Purple Liquid — Gesture Edition
    ======================================== */
 import { SpringPhysics } from "./spring.js";
@@ -23,6 +23,12 @@ export class LiquidUI {
        this.surface = null;
        
        this.spring = null;
+
+       /* Current Spring Geometry */
+
+this.springScaleX = 1;
+
+this.springScaleY = 1;
        
        this.reducedMotion = window.matchMedia(
           "(prefers-reduced-motion: reduce)"
@@ -150,8 +156,11 @@ this.indicator.appendChild(
 
 this.spring = new SpringPhysics((x, y) => {
 
-    this.surface.style.transform =
-        `scale(${x}, ${y})`;
+    this.springScaleX = x;
+
+    this.springScaleY = y;
+
+    this.applySpringGeometry(x, y);
 
 });
 
@@ -328,15 +337,26 @@ this.reducedMotion.addEventListener(
        4. CAPSULE POSITION
        ==================================== */
 
-    setPosition(x, y) {
+setPosition(x, y) {
 
-        this.currentX = x;
+    this.currentX = x;
 
-        this.indicator.style.transform =
-            `translate3d(${x}px, ${y}px, 0)`;
 
-    }
+    this.indicator.style.transform =
+        `translate3d(${x}px, ${y}px, 0)`;
 
+
+    /* Synchronize Spring Geometry */
+
+    this.applySpringGeometry(
+
+        this.springScaleX,
+
+        this.springScaleY
+
+    );
+
+}
 
     getVisualPosition() {
 
@@ -572,6 +592,115 @@ handleMotionPreference() {
                 : "idle"
 
     );
+
+}
+
+       
+/* ========================================
+   6.3 ADAPTIVE SPRING GEOMETRY
+   Purple Liquid 2.0
+   ======================================== */
+
+applySpringGeometry(x, y) {
+
+    if (!this.surface || !this.indicator) return;
+
+    if (!this.mobile.matches) return;
+
+
+    const sidebar = this.nav.closest(
+        ".workspace-sidebar"
+    );
+
+    if (!sidebar) return;
+
+
+    /* Current Geometry */
+
+    const dockRect =
+        sidebar.getBoundingClientRect();
+
+    const indicatorRect =
+        this.indicator.getBoundingClientRect();
+
+
+    const width = indicatorRect.width;
+
+    const height = indicatorRect.height;
+
+
+    if (!width || !height) return;
+
+
+    /* Preserve Outer Border */
+
+    const border = 1;
+
+
+    /* Capsule Center */
+
+    const centerX =
+        indicatorRect.left + width / 2;
+
+    const centerY =
+        indicatorRect.top + height / 2;
+
+
+    /* Available Horizontal Space */
+
+    const availableX = Math.min(
+
+        centerX - dockRect.left - border,
+
+        dockRect.right - centerX - border
+
+    );
+
+
+    /* Available Vertical Space */
+
+    const availableY = Math.min(
+
+        centerY - dockRect.top - border,
+
+        dockRect.bottom - centerY - border
+
+    );
+
+
+    /* Maximum Safe Scale */
+
+    const maxScaleX =
+        (availableX * 2) / width;
+
+    const maxScaleY =
+        (availableY * 2) / height;
+
+
+    /* Adaptive Spring Boundaries */
+
+    const safeX = Math.max(
+
+        0,
+
+        Math.min(x, maxScaleX)
+
+    );
+
+
+    const safeY = Math.max(
+
+        0,
+
+        Math.min(y, maxScaleY)
+
+    );
+
+
+    /* Apply Visual Geometry */
+
+    this.surface.style.transform =
+        `scale(${safeX}, ${safeY})`;
 
 }
 
