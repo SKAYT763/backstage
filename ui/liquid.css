@@ -1,7 +1,7 @@
 
 /* ========================================
    BACKSTAGE by SKAYT
-   Purple Liquid Design System 1.1
+   Purple Liquid Design System 2.0
    Custom Preset #001
    ======================================== */
 
@@ -31,10 +31,24 @@
 
     /* Geometry */
 
-    --liquid-radius: 27px;
+--liquid-dock-width: 345px;
+--liquid-dock-height: 56px;
 
-    --liquid-button-height: 60px;
+--liquid-radius: 34px;
 
+--liquid-padding: 4px;
+--liquid-bottom: 4px;
+--liquid-gap: 3px;
+
+--liquid-icon-size: 24px;
+
+--liquid-button-height: calc(
+    var(--liquid-dock-height)
+    - var(--liquid-padding) * 2
+    - 2px
+);
+
+--liquid-surface-radius: 999px;
 
    
 /* Motion Physics */
@@ -43,7 +57,7 @@
 
 --liquid-duration: 420ms;
 
---liquid-elasticity: 1.25;
+--liquid-elasticity: 1;
 
 --liquid-motion:
     cubic-bezier(
@@ -52,7 +66,6 @@
         0.4,
         1
     );
-
 
 /* Press Animation */
 
@@ -90,6 +103,8 @@
 --liquid-stretch-motion:
     cubic-bezier(0.2, 0.7, 0.3, 1);
 
+}
+
    
 /* ========================================
    2. DESKTOP FALLBACK
@@ -108,41 +123,53 @@
 
 @media (max-width: 768px) {
 
-    .workspace-sidebar {
+    
+.workspace-sidebar {
 
-        position: fixed;
+    position: fixed;
 
-        top: auto;
+    top: auto;
 
-        left: 12px;
-        right: 12px;
+    left: 0;
+    right: 0;
 
-        bottom: calc(
-            12px + env(safe-area-inset-bottom, 0px)
-        );
+    width: var(--liquid-dock-width);
 
-        padding: 6px;
+    max-width: calc(100% - 16px);
 
-        background: #242031;
+    height: var(--liquid-dock-height);
 
-        border: 1px solid var(--liquid-border);
+    box-sizing: border-box;
 
-        border-radius: var(--liquid-radius);
+    margin: 0 auto;
 
-        box-shadow:
+    bottom: calc(
+        var(--liquid-bottom)
+        + env(safe-area-inset-bottom, 0px)
+    );
 
-            inset 0 1px 2px
-            rgba(230, 212, 255, var(--liquid-highlight)),
+    padding: var(--liquid-padding);
 
-            inset 0 -1px 2px
-            rgba(167, 139, 250, 0.18),
+    background: #242031;
 
-            0 8px 32px
-            rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--liquid-border);
 
-        z-index: 1000;
+    border-radius: var(--liquid-radius);
 
-    }
+    box-shadow:
+
+        inset 0 1px 2px
+        rgba(230, 212, 255, var(--liquid-highlight)),
+
+        inset 0 -1px 2px
+        rgba(167, 139, 250, 0.18),
+
+        0 8px 32px
+        rgba(0, 0, 0, 0.4);
+
+    z-index: 1000;
+
+}
 
 
     /* ====================================
@@ -206,8 +233,8 @@
 
         grid-template-columns:
             repeat(5, minmax(0, 1fr));
-
-        gap: 3px;
+       
+       gap: var(--liquid-gap);
 
         overflow: visible;
 
@@ -228,122 +255,111 @@
     }
 
 
-    /* ====================================
-       6. NAVIGATION BUTTONS
-       ==================================== */
+/* ====================================
+   6. NAVIGATION BUTTONS
+   Icon Only Navigation 2.0
+   ==================================== */
 
-    .workspace-nav .nav-button {
+.workspace-nav .nav-button {
 
-        position: relative;
+    position: relative;
 
-        z-index: 2;
+    z-index: 2;
 
-        display: flex;
+    display: flex;
 
-        flex-direction: column;
+    flex-direction: row;
 
-        align-items: center;
+    align-items: center;
 
-        justify-content: center;
+    justify-content: center;
 
-        width: 100%;
+    width: 100%;
 
-        min-width: 0;
+    min-width: 0;
 
-        height: var(--liquid-button-height);
+    height: var(--liquid-button-height);
 
-        min-height: var(--liquid-button-height);
+    min-height: var(--liquid-button-height);
 
-        box-sizing: border-box;
+    box-sizing: border-box;
 
-        gap: 6px;
+    gap: 0;
 
-        padding: 4px 2px;
+    padding: 0;
 
-        background: transparent;
+    background: transparent;
 
-        border-color: transparent;
+    border-color: transparent;
 
-        border-radius: calc(
-            var(--liquid-radius) - 5px
-        );
+    border-radius: var(--liquid-surface-radius);
 
-        color: #B7ACCB;
+    color: #B7ACCB;
 
-        font-size: 10px;
+    transition:
 
-        line-height: 1.2;
+        color 200ms ease,
 
-        text-align: center;
+        transform 200ms ease;
 
-        white-space: normal;
-
-        transition:
-
-            color 200ms ease,
-
-            transform 200ms ease;
-
-    }
+}
 
 
-    .workspace-nav .nav-button svg {
+.workspace-nav .nav-button svg {
 
-        width: 22px;
+    width: var(--liquid-icon-size);
 
-        height: 22px;
+    height: var(--liquid-icon-size);
 
-        flex-shrink: 0;
+    flex-shrink: 0;
 
-        pointer-events: none;
+    pointer-events: none;
 
-    }
-
-
-    .workspace-nav .nav-button span {
-
-        display: block;
-
-        pointer-events: none;
-
-    }
+}
 
 
-    .workspace-nav .nav-button.is-active {
+.workspace-nav .nav-button span {
 
-        color: #F2EAFF;
+    display: none;
 
-    }
-
-
-    .workspace-nav .nav-button:active {
-
-        transform: scale(0.98);
-
-    }
+}
 
 
-    /* Disable old active indicator */
+.workspace-nav .nav-button.is-active {
 
-    .workspace-nav .nav-button.is-active::after {
+    color: #F2EAFF;
 
-        display: none;
-
-    }
+}
 
 
-    /* Fallback before engine initialization */
+.workspace-nav .nav-button:active {
 
-    .workspace-nav:not(.liquid-ready)
-    .nav-button.is-active {
+    transform: scale(0.98);
 
-        background: rgba(167, 139, 250, 0.18);
-
-        border-color: var(--liquid-border);
-
-    }
+}
 
 
+/* Disable Old Active Indicator */
+
+.workspace-nav .nav-button.is-active::after {
+
+    display: none;
+
+}
+
+
+/* Fallback Before Engine Initialization */
+
+.workspace-nav:not(.liquid-ready)
+.nav-button.is-active {
+
+    background: rgba(167, 139, 250, 0.18);
+
+    border-color: var(--liquid-border);
+
+}
+
+   
     /* ====================================
        7. LIQUID INDICATOR
        Position and movement
@@ -410,10 +426,8 @@
     height: 100%;
 
     box-sizing: border-box;
-
-    border-radius: calc(
-        var(--liquid-radius) - 5px
-    );
+   
+   border-radius: var(--liquid-surface-radius);
 
     background: linear-gradient(
 
@@ -530,17 +544,19 @@
 
     body {
 
-        padding-bottom: calc(
+    padding-bottom: calc(
 
-            var(--liquid-button-height)
+        var(--liquid-dock-height)
 
-            + 43px
+        + var(--liquid-bottom)
 
-            + env(safe-area-inset-bottom, 0px)
+        + 16px
 
-        );
+        + env(safe-area-inset-bottom, 0px)
 
-    }
+    );
+
+}
 
 }
 
