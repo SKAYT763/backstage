@@ -682,40 +682,69 @@
 
             </div>
 
-            <!-- Постоянный аудиоплеер -->
+           
+<!-- =====================================
+     AUDIO LAB DARK GLASS 1.0
+     Permanent Audio Workspace
+     ===================================== -->
 
-            <section class="audio-lab">
+<section class="audio-lab">
 
-                <label class="upload-zone"
-                       for="audioInput">
+    <input
+        type="file"
+        id="audioInput"
+        accept=".wav,.mp3,.flac"
+    >
 
-                    <span class="upload-icon">↑</span>
+    <label
+        class="upload-zone"
+        for="audioInput"
+    >
 
-                    <strong>Загрузить аудиофайл</strong>
+        <span class="upload-icon">
 
-                    <small>WAV, MP3, FLAC</small>
+            <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+            >
 
-                </label>
+                <path d="
+                    M12 16V3
+                    M7 8l5-5 5 5
+                    M3 15v4
+                    a2 2 0 0 0 2 2
+                    h14
+                    a2 2 0 0 0 2-2
+                    v-4
+                "/>
 
-                <input type="file"
-                       id="audioInput"
-                       accept=".wav,.mp3,.flac"
-                       hidden>
+            </svg>
 
-                <div id="audioResults" hidden>
+        </span>
 
-                    <h3 id="fileName"></h3>
+        <strong>Загрузить аудиофайл</strong>
 
-                    <canvas id="waveform"></canvas>
+        <small>WAV, MP3, FLAC</small>
 
-                    <audio id="audioPlayer"
-                           controls></audio>
+    </label>
 
-                    <div id="audioStats"></div>
 
-                </div>
+    <div id="audioResults" hidden>
 
-            </section>
+        <h3 id="fileName"></h3>
+
+        <canvas id="waveform"></canvas>
+
+        <audio
+            id="audioPlayer"
+            controls
+        ></audio>
+
+        <div id="audioStats"></div>
+
+    </div>
+
+</section>
 
             <!-- Вкладки Audio Lab -->
 
