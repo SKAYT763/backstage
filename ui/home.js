@@ -1,10 +1,14 @@
 
 /* ========================================
    BACKSTAGE by SKAYT
-   Home Engine 1.0
+   Home Engine 1.1
    ======================================== */
 
+import { RippleReveal } from "./ripple.js";
+
+
 export class HomeUI {
+
 
     /* ====================================
        1. CONSTRUCTOR
@@ -15,18 +19,19 @@ export class HomeUI {
         this.navigation = navigation;
 
         this.brand = null;
+
         this.panel = null;
 
-        this.activeInfo = null;
+        this.ripple = null;
 
         this.initialized = false;
+
 
         const methods = [
 
             "openHome",
-            "handleBrandKey",
-            "handleClick",
-            "handleKeyDown"
+
+            "handleBrandKey"
 
         ];
 
@@ -48,13 +53,17 @@ export class HomeUI {
 
         if (this.initialized) return;
 
+
         this.brand =
-            document.querySelector(".brand-wrapper");
+            document.querySelector(
+                ".brand-wrapper"
+            );
 
         this.panel =
             document.querySelector(
                 '[data-module-panel="home"]'
             );
+
 
         if (
             !this.brand ||
@@ -96,7 +105,7 @@ export class HomeUI {
             "Перейти на главную";
 
 
-        /* Event Listeners */
+        /* Brand Event Listeners */
 
         this.brand.addEventListener(
             "click",
@@ -108,17 +117,23 @@ export class HomeUI {
             this.handleBrandKey
         );
 
-        document.addEventListener(
-            "click",
-            this.handleClick
-        );
 
-        document.addEventListener(
-            "keydown",
-            this.handleKeyDown
-        );
+        /* Initialize Ripple Reveal */
+
+        this.ripple =
+            new RippleReveal(
+                this.panel
+            );
+
+        this.ripple.init();
+
 
         this.initialized = true;
+
+
+        console.log(
+            "BACKSTAGE Ripple Reveal 1.0: Ready"
+        );
 
     }
 
@@ -129,11 +144,13 @@ export class HomeUI {
 
     openHome() {
 
-        this.closeInfo();
+        this.ripple?.closeAll();
 
         this.navigation.openModule(
             "home"
         );
+
+        this.ripple?.handleResize();
 
     }
 
@@ -159,187 +176,22 @@ export class HomeUI {
 
 
     /* ====================================
-       5. CLICK HANDLER
-       ==================================== */
-
-    handleClick(event) {
-
-        const infoButton =
-            event.target.closest(
-                "[data-home-info]"
-            );
-
-        if (
-            infoButton &&
-            this.panel.contains(infoButton)
-        ) {
-
-            this.toggleInfo(infoButton);
-
-            return;
-
-        }
-
-        if (!this.activeInfo) return;
-
-        const activeCard =
-            this.activeInfo.closest(
-                ".home-card"
-            );
-
-        if (
-            !activeCard ||
-            !activeCard.contains(event.target)
-        ) {
-
-            this.closeInfo();
-
-        }
-
-    }
-
-
-    /* ====================================
-       6. TOGGLE INFORMATION
-       ==================================== */
-
-    toggleInfo(button) {
-
-        if (this.activeInfo === button) {
-
-            this.closeInfo();
-
-            return;
-
-        }
-
-        this.closeInfo();
-
-        const card =
-            button.closest(".home-card");
-
-        if (!card) return;
-
-        const info =
-            card.querySelector(
-                ".home-card-info"
-            );
-
-        const main =
-            card.querySelector(
-                ".home-card-main"
-            );
-
-        if (!info || !main) return;
-
-        info.hidden = false;
-
-        main.inert = true;
-
-        button.setAttribute(
-            "aria-expanded",
-            "true"
-        );
-
-        button.textContent = "×";
-
-        card.classList.add(
-            "info-open"
-        );
-
-        this.activeInfo = button;
-
-    }
-
-
-    /* ====================================
-       7. CLOSE INFORMATION
-       ==================================== */
-
-    closeInfo() {
-
-        if (!this.activeInfo) return;
-
-        const button =
-            this.activeInfo;
-
-        const card =
-            button.closest(".home-card");
-
-        if (card) {
-
-            const info =
-                card.querySelector(
-                    ".home-card-info"
-                );
-
-            const main =
-                card.querySelector(
-                    ".home-card-main"
-                );
-
-            if (info) {
-
-                info.hidden = true;
-
-            }
-
-            if (main) {
-
-                main.inert = false;
-
-            }
-
-            card.classList.remove(
-                "info-open"
-            );
-
-        }
-
-        button.setAttribute(
-            "aria-expanded",
-            "false"
-        );
-
-        button.textContent = "i";
-
-        this.activeInfo = null;
-
-    }
-
-
-    /* ====================================
-       8. ESCAPE KEY
-       ==================================== */
-
-    handleKeyDown(event) {
-
-        if (
-            event.key === "Escape" &&
-            this.activeInfo
-        ) {
-
-            const button =
-                this.activeInfo;
-
-            this.closeInfo();
-
-            button.focus();
-
-        }
-
-    }
-
-
-    /* ====================================
-       9. CLEANUP
+       5. CLEANUP
        ==================================== */
 
     destroy() {
 
         if (!this.initialized) return;
 
-        this.closeInfo();
+
+        /* Destroy Ripple Engine */
+
+        this.ripple?.destroy();
+
+        this.ripple = null;
+
+
+        /* Remove Brand Listeners */
 
         this.brand.removeEventListener(
             "click",
@@ -351,24 +203,29 @@ export class HomeUI {
             this.handleBrandKey
         );
 
-        document.removeEventListener(
-            "click",
-            this.handleClick
-        );
 
-        document.removeEventListener(
-            "keydown",
-            this.handleKeyDown
-        );
+        /* Restore Brand Attributes */
 
         this.brand.classList.remove(
             "home-trigger"
         );
 
-        this.brand.removeAttribute("role");
-        this.brand.removeAttribute("tabindex");
-        this.brand.removeAttribute("aria-label");
-        this.brand.removeAttribute("title");
+        this.brand.removeAttribute(
+            "role"
+        );
+
+        this.brand.removeAttribute(
+            "tabindex"
+        );
+
+        this.brand.removeAttribute(
+            "aria-label"
+        );
+
+        this.brand.removeAttribute(
+            "title"
+        );
+
 
         this.initialized = false;
 
