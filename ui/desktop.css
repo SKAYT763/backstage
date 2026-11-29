@@ -1,7 +1,7 @@
 
 /* ========================================
    BACKSTAGE by SKAYT
-   Desktop Studio 1.1
+   Desktop Studio 1.1.1
    ======================================== */
 
 
@@ -14,18 +14,25 @@
     --desktop-sidebar-width: 205px;
     --desktop-sidebar-compact: 64px;
 
+    --desktop-sidebar-padding: 4px;
+    --desktop-nav-gap: 4px;
+
     --desktop-radius: 28px;
     --desktop-compact-radius: 32px;
 
     --desktop-button-radius: 28px;
     --desktop-button-height: 42px;
 
-    --desktop-circle-size: 40px;
+    --desktop-circle-size: 54px;
+    --desktop-icon-size: 21px;
 
     --desktop-motion: 420ms;
 
     --desktop-ease:
         cubic-bezier(.2, 1.1, .4, 1);
+
+    --desktop-geometry-ease:
+        cubic-bezier(.22, 1, .36, 1);
 
 }
 
@@ -597,19 +604,50 @@ flex-shrink: 0;
 }
 
 
+
 /* ========================================
-   12. FULL CAPSULE MORPH
-   Desktop Studio 1.1
+   12. FULL CAPSULE MORPH 1.1.1
+   Ultra Compact Geometry
    ======================================== */
 
 @media (min-width: 769px) {
+
+    /* Geometry Variables */
+
+    .app-shell {
+
+        --desktop-row-height:
+            var(--desktop-button-height);
+
+        --desktop-surface-radius:
+            var(--desktop-button-radius);
+
+    }
+
+
+    .app-shell.sidebar-collapsed,
+
+    html.desktop-precollapsed .app-shell {
+
+        --desktop-row-height:
+            var(--desktop-circle-size);
+
+        --desktop-surface-radius: 50%;
+
+    }
+
 
     /* Sidebar Geometry */
 
     .workspace-sidebar {
 
+        padding:
+            var(--desktop-sidebar-padding);
+
         border-radius:
             var(--desktop-radius);
+
+        height: auto;
 
     }
 
@@ -625,7 +663,14 @@ flex-shrink: 0;
     }
 
 
-    /* Collapse Button */
+    /* Sidebar Header */
+
+    .desktop-sidebar-header {
+
+        margin-bottom: 8px;
+
+    }
+
 
     .sidebar-toggle {
 
@@ -634,18 +679,41 @@ flex-shrink: 0;
     }
 
 
-    /* Stable Icon Alignment */
+    /* Navigation Geometry */
+
+    .workspace-nav {
+
+        gap: var(--desktop-nav-gap);
+
+    }
+
 
     .workspace-nav .nav-button,
 
     .sidebar-collapsed
     .workspace-nav .nav-button {
 
-        padding: 0 9.5px;
+        height: var(--desktop-row-height);
+
+        padding: 0 15.5px;
 
         justify-content: flex-start;
 
         gap: 12px;
+
+        border-radius:
+            var(--desktop-surface-radius);
+
+    }
+
+
+    .workspace-nav .nav-button svg {
+
+        width: var(--desktop-icon-size);
+
+        height: var(--desktop-icon-size);
+
+        flex-shrink: 0;
 
     }
 
@@ -662,7 +730,16 @@ flex-shrink: 0;
     }
 
 
-    /* Capsule Surface Geometry */
+    /* Synchronized Indicator Geometry */
+
+    .desktop-indicator {
+
+        width: 100%;
+
+        height: var(--desktop-row-height);
+
+    }
+
 
     .desktop-surface {
 
@@ -673,40 +750,71 @@ flex-shrink: 0;
         margin: 0;
 
         border-radius:
-            var(--desktop-button-radius);
+            var(--desktop-surface-radius);
 
     }
 
 
-    /* Compact Circle Geometry */
+    /* Safe Geometry Animation */
 
-    .sidebar-collapsed .desktop-surface,
+    .app-shell.desktop-layout-ready {
 
-    html.desktop-precollapsed
-    .desktop-surface {
+        transition:
 
-        width: var(--desktop-circle-size);
+            grid-template-columns
 
-        height: var(--desktop-circle-size);
+            var(--desktop-motion)
 
-        margin-left: 1px;
-
-        margin-top: 1px;
-
-        border-radius: 50%;
+            var(--desktop-geometry-ease);
 
     }
 
-
-    /* Enable Geometry Animation */
 
     .app-shell.desktop-layout-ready
     .workspace-sidebar {
 
         transition:
+
+            border-radius
+
+            var(--desktop-motion)
+
+            var(--desktop-geometry-ease);
+
+    }
+
+
+    .app-shell.desktop-layout-ready
+    .nav-button {
+
+        transition:
+
+            height
+            var(--desktop-motion)
+            var(--desktop-geometry-ease),
+
             border-radius
             var(--desktop-motion)
-            var(--desktop-ease);
+            var(--desktop-geometry-ease),
+
+            color 180ms ease;
+
+    }
+
+
+    .app-shell.desktop-layout-ready
+    .workspace-nav.desktop-ready
+    .desktop-indicator {
+
+        transition:
+
+            height
+            var(--desktop-motion)
+            var(--desktop-geometry-ease),
+
+            transform
+            var(--desktop-motion)
+            var(--desktop-geometry-ease);
 
     }
 
@@ -716,40 +824,47 @@ flex-shrink: 0;
 
         transition:
 
-            width
-            var(--desktop-motion)
-            var(--desktop-ease),
-
-            height
-            var(--desktop-motion)
-            var(--desktop-ease),
-
-            margin-left
-            var(--desktop-motion)
-            var(--desktop-ease),
-
-            margin-top
-            var(--desktop-motion)
-            var(--desktop-ease),
-
             border-radius
+
             var(--desktop-motion)
-            var(--desktop-ease);
+
+            var(--desktop-geometry-ease);
+
+    }
+
+
+    /* Follow Live Layout During Morph */
+
+    .app-shell.desktop-morphing
+    .desktop-indicator {
+
+        transition-property: height;
 
     }
 
 }
 
 
-/* Full Capsule Accessibility */
+/* ========================================
+   13. FULL CAPSULE ACCESSIBILITY
+   ======================================== */
 
 @media (prefers-reduced-motion: reduce) {
+
+    .app-shell.desktop-layout-ready,
 
     .app-shell.desktop-layout-ready
     .workspace-sidebar,
 
     .app-shell.desktop-layout-ready
-    .desktop-surface {
+    .nav-button,
+
+    .app-shell.desktop-layout-ready
+    .desktop-surface,
+
+    .app-shell.desktop-layout-ready
+    .workspace-nav.desktop-ready
+    .desktop-indicator {
 
         transition: none;
 
