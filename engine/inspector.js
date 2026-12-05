@@ -1883,4 +1883,119 @@ export class AudioInspector {
     }
 
 
+    /* =====================================
+       13. MP3 Metadata Resolver 1.0
+       ===================================== */
+
+    resolveMP3Metadata(frame, vbr, stream, result) {
+
+        if (!frame || !frame.header) {
+
+            result.warnings.push(
+                "MPEG_FRAME_NOT_FOUND"
+            );
+
+            return result;
+
+        }
+
+        const header = frame.header;
+
+
+        /* Исходные характеристики */
+
+        result.format = "MP3";
+        result.codec = "MP3";
+        result.lossless = false;
+
+        result.sampleRate = header.sampleRate;
+        result.channels = header.channels;
+
+        result.bitDepth = null;
+        result.pcmBitrate = null;
+
+        result.duration = null;
+        result.bitrate = null;
+        result.bitrateMode = null;
+
+
+        /* Проверяем наличие аудиопотока */
+
+        if (!stream) {
+
+            result.warnings.push(
+                "MPEG_STREAM_NOT_FOUND"
+            );
+
+            return result;
+
+        }
+
+
+        /* Переносим предупреждения */
+
+        for (const warning of stream.warnings) {
+
+            if (!result.warnings.includes(warning)) {
+
+                result.warnings.push(warning);
+
+            }
+
+        }
+
+
+        /* Неполный анализ */
+
+        if (!stream.complete) {
+
+            result.warnings.push(
+                "INCOMPLETE_MPEG_STREAM"
+            );
+
+            return result;
+
+        }
+
+
+        /* Измеренные характеристики */
+
+        result.duration = stream.duration;
+        result.bitrate = stream.averageBitrate;
+        result.bitrateMode = stream.bitrateMode;
+
+
+        /* Проверяем специальные заголовки */
+
+        if (vbr) {
+
+            if (
+                vbr.frameCount !== null &&
+                vbr.frameCount !== stream.frameCount
+            ) {
+
+                result.warnings.push(
+                    "MPEG_FRAME_COUNT_MISMATCH"
+                );
+
+            }
+
+            if (
+                vbr.byteCount !== null &&
+                vbr.byteCount !== stream.audioBytes
+            ) {
+
+                result.warnings.push(
+                    "MPEG_BYTE_COUNT_MISMATCH"
+                );
+
+            }
+
+        }
+
+        return result;
+
+    }
+
+   
 }
