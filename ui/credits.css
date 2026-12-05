@@ -41,140 +41,218 @@
     margin-left: .08em;
 }
 
-/* Bold Heart Identity */
 
-/* Bold Heart Identity */
+/* =========================================
+   SVG ICON CONSISTENCY
+   ========================================= */
 
-.credits-open {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-}
-
-.credits-open .credits-heart {
+.credits-social .credits-arrow svg {
     display: block;
-    width: 14px;
-    height: 14px;
-    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 3.5;
+    stroke-width: 1.7;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
 
+.credits-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.credits-back svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
 
 /* =========================================
-   AUTHOR CARD MOTION 1.0
-   Purple Elevation + Artist Focus
+   PURPLE FOCUS 1.2
+   Stable Adaptive Interaction
    ========================================= */
 
+
+/* 1. Motion Tokens */
+
+.credits-page {
+
+    --focus-duration: 420ms;
+    --focus-lift: -6px;
+    --focus-scale: 1.025;
+    --focus-portrait-scale: 1.08;
+    --focus-brightness: .80;
+
+    --focus-easing:
+        cubic-bezier(.2, .75, .25, 1);
+
+    --focus-shadow:
+        0 16px 40px rgba(0, 0, 0, .38),
+        0 0 30px rgba(167, 139, 250, .19),
+        inset 0 1px 3px rgba(230, 212, 255, .25);
+
+    --focus-portrait-shadow:
+        0 0 24px rgba(167, 139, 250, .40);
+
+}
+
+
+/* 2. Base Motion */
+
 .credits-author {
+
     position: relative;
+
+    transform-origin: center;
+
+    touch-action: pan-y pinch-zoom;
+
     transition:
-        transform 420ms cubic-bezier(.2, .75, .25, 1),
-        border-color 420ms ease,
-        box-shadow 420ms ease;
+        transform var(--focus-duration) var(--focus-easing),
+        border-color var(--focus-duration) ease,
+        box-shadow var(--focus-duration) ease;
+
 }
 
 .credits-profile img {
+
     transition:
-        transform 420ms cubic-bezier(.2, .75, .25, 1),
-        border-color 420ms ease,
-        box-shadow 420ms ease;
+        transform var(--focus-duration) var(--focus-easing),
+        border-color var(--focus-duration) ease,
+        box-shadow var(--focus-duration) ease;
+
 }
 
 .credits-author .credits-accent {
-    transition: text-shadow 420ms ease;
-}
 
-/* Desktop Hover */
-
-@media (hover: hover) and (pointer: fine) {
-
-    .credits-author:hover {
-        z-index: 1;
-
-        transform:
-            translateY(-6px)
-            scale(1.025);
-
-        border-color: var(--accent);
-
-        box-shadow:
-            0 16px 40px rgba(0, 0, 0, .38),
-            0 0 30px rgba(167, 139, 250, .19),
-            inset 0 1px 3px rgba(230, 212, 255, .25);
-    }
-
-    .credits-author:hover .credits-profile img {
-        transform: scale(1.08);
-
-        border-color: var(--accent);
-
-        box-shadow:
-            0 0 24px rgba(167, 139, 250, .40);
-    }
-
-    .credits-author:hover .credits-accent {
-        text-shadow:
-            0 0 12px rgba(167, 139, 250, .50);
-    }
+    transition:
+        text-shadow var(--focus-duration) ease;
 
 }
 
-/* Accessibility — Reduced Motion */
+.credits-page > :not(.credits-author) {
+
+    transition:
+        filter var(--focus-duration) ease;
+
+}
+
+
+/* 3. Touch Interaction Tokens */
+
+.credits-page.is-pressing,
+.credits-page.is-focused {
+
+    --focus-duration: 320ms;
+    --focus-lift: -3px;
+    --focus-scale: 1.015;
+    --focus-portrait-scale: 1.05;
+
+    --focus-shadow:
+        0 12px 30px rgba(0, 0, 0, .32),
+        0 0 24px rgba(167, 139, 250, .19),
+        inset 0 1px 3px rgba(230, 212, 255, .25);
+
+    --focus-portrait-shadow:
+        0 0 20px rgba(167, 139, 250, .40);
+
+}
+
+@media (hover: none), (pointer: coarse) {
+
+    .credits-page {
+        --focus-duration: 320ms;
+    }
+
+}
+
+
+/* 4. Purple Elevation */
+
+.credits-page.is-hovered .credits-author,
+.credits-page.is-pressing .credits-author,
+.credits-page.is-focused .credits-author {
+
+    z-index: 1;
+
+    transform:
+        translateY(var(--focus-lift))
+        scale(var(--focus-scale));
+
+    border-color: var(--accent);
+
+    box-shadow: var(--focus-shadow);
+
+}
+
+
+/* 5. Artist Focus */
+
+.credits-page.is-hovered .credits-profile img,
+.credits-page.is-pressing .credits-profile img,
+.credits-page.is-focused .credits-profile img {
+
+    transform: scale(var(--focus-portrait-scale));
+
+    border-color: var(--accent);
+
+    box-shadow: var(--focus-portrait-shadow);
+
+}
+
+
+.credits-page.is-hovered .credits-accent,
+.credits-page.is-pressing .credits-accent,
+.credits-page.is-focused .credits-accent {
+
+    text-shadow:
+        0 0 12px rgba(167, 139, 250, .50);
+
+}
+
+
+/* 6. Ambient Dimming */
+
+.credits-page.is-hovered > :not(.credits-author),
+.credits-page.is-pressing > :not(.credits-author),
+.credits-page.is-focused > :not(.credits-author) {
+
+    filter: brightness(var(--focus-brightness));
+
+}
+
+
+/* 7. Accessibility — Reduced Motion */
 
 @media (prefers-reduced-motion: reduce) {
 
     .credits-author,
     .credits-profile img,
-    .credits-author .credits-accent {
+    .credits-author .credits-accent,
+    .credits-page > :not(.credits-author) {
+
         transition: none;
+
     }
 
-    .credits-author:hover,
-    .credits-author:hover .credits-profile img {
-        transform: none;
+    .credits-page .credits-author,
+    .credits-page .credits-profile img {
+
+        transform: none !important;
+
+    }
+
+    .credits-page > :not(.credits-author) {
+
+        filter: none !important;
+
     }
 
 }
 
-
-/* =========================================
-   AMBIENT DIMMING 1.0
-   Purple Focus
-   ========================================= */
-
-@supports selector(:has(*)) {
-
-    @media (hover: hover) and (pointer: fine) {
-
-        .credits-page > :not(.credits-author) {
-            transition: filter 420ms ease;
-        }
-
-        .credits-page:has(.credits-author:hover)
-        > :not(.credits-author) {
-            filter: brightness(.80);
-        }
-
-    }
-
-    /* Accessibility — Reduced Motion */
-
-    @media (prefers-reduced-motion: reduce) {
-
-        .credits-page > :not(.credits-author) {
-            transition: none;
-        }
-
-        .credits-page:has(.credits-author:hover)
-        > :not(.credits-author) {
-            filter: none;
-        }
-
-    }
 
 }
