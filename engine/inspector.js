@@ -45,6 +45,12 @@ export class AudioInspector {
 
 }
 
+       if (result.format === "FLAC") {
+
+    await this.parseFLAC(file, result);
+
+}
+
         if (result.format === "UNKNOWN") {
 
             result.warnings.push(
@@ -75,8 +81,9 @@ export class AudioInspector {
             duration: null,
             sampleRate: null,
             bitDepth: null,
-            bitrate: null,
-            channels: null,
+           bitrate: null,
+           pcmBitrate: null,
+           channels: null,
 
             bitrateMode: null,
             lossless: null,
@@ -624,4 +631,171 @@ export class AudioInspector {
 
     }
 
+
+    /* =====================================
+       8. FLAC Parser 1.0
+       ===================================== */
+
+    async parseFLAC(file, result) {
+
+        /* Читаем STREAMINFO */
+
+        const header = await this.readBytes(
+            file, 0, 42
+        );
+
+        if (header.byteLength < 8) {
+
+            result.warnings.push(
+                "TRUNCATED_FLAC_HEADER"
+            );
+
+            return;
+
+        }
+
+
+        /* Проверяем тип первого блока */
+
+        const blockHeader = header.getUint8(4);
+
+        const blockType = blockHeader & 0x7F;
+
+        const blockLength =
+
+            (header.getUint8(5) << 16) |
+            (header.getUint8(6) << 8) |
+             header.getUint8(7);
+
+
+        if (blockType !== 0) {
+
+            result.warnings.push(
+                "MISSING_STREAMINFO"
+            );
+
+            return;
+
+        }
+
+
+        /* STREAMINFO всегда занимает 34 байта */
+
+        if (blockLength !== 34) {
+
+            result.warnings.push(
+                "INVALID_STREAMINFO_LENGTH"
+            );
+
+            return;
+
+        }
+
+        if (header.byteLength < 42) {
+
+            result.warnings.push(
+                "TRUNCATED_STREAMINFO"
+            );
+
+            return;
+
+        }
+
+
+        /* Читаем упакованные характеристики */
+
+        const packed = header.getBigUint64(
+            18, false
+        );
+
+
+        /* Частота дискретизации: 20 бит */
+
+        const sampleRate = Number(
+            (packed >> 44n) & 0xFFFFFn
+        );
+
+
+        /* Количество каналов: 3 бита */
+
+        const channels = Number(
+            (packed >> 41n) & 0x7n
+        ) + 1;
+
+
+        /* Битность: 5 бит */
+
+        const bitDepth = Number(
+            (packed >> 36n) & 0x1Fn
+        ) + 1;
+
+
+        /* Количество сэмплов: 36 бит */
+
+        const totalSamples = Number(
+            packed & 0xFFFFFFFFFn
+        );
+
+
+        /* Проверяем параметры */
+
+        if (
+            sampleRate === 0 ||
+            sampleRate > 655350 ||
+            bitDepth < 4 ||
+            bitDepth > 32
+        ) {
+
+            result.warnings.push(
+                "INVALID_FLAC_PARAMETERS"
+            );
+
+            return;
+
+        }
+
+
+        /* Сохраняем характеристики */
+
+        result.codec = "FLAC";
+        result.lossless = true;
+
+        result.sampleRate = sampleRate;
+        result.channels = channels;
+        result.bitDepth = bitDepth;
+
+        result.pcmBitrate =
+            sampleRate * bitDepth * channels;
+
+
+        /* Проверяем количество сэмплов */
+
+        if (totalSamples === 0) {
+
+            result.warnings.push(
+                "UNKNOWN_TOTAL_SAMPLES"
+            );
+
+            return;
+
+        }
+
+
+        /* Рассчитываем длительность */
+
+        result.duration =
+            totalSamples / sampleRate;
+
+
+        /* Средний битрейт всего файла */
+
+        result.bitrate = Math.round(
+
+            file.size * 8 / result.duration
+
+        );
+
+    }
+
+   
 }
