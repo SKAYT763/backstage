@@ -93,30 +93,66 @@
 }
 
 
-/* 5. Рабочая область */
+/* ========================================
+   5. Workspace & Module Heading 1.0
+   ======================================== */
 
 .workspace-content {
     width: 100%;
     min-width: 0;
 }
 
+
 .module-heading {
-    margin-bottom: 20px;
+    margin-bottom: 24px;
 }
+
+
+.module-heading .workspace-label {
+
+    color: var(--accent);
+
+    font-size: 10px;
+    font-weight: 600;
+
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+
+}
+
 
 .module-heading h1 {
+
     font-size: clamp(26px, 4vw, 36px);
-    margin-bottom: 8px;
+    font-weight: 700;
+
+    line-height: 1.15;
+    letter-spacing: -1px;
+
+    color: var(--text);
+    margin: 0;
+
 }
+
 
 .module-heading p:not(.workspace-label) {
-    color: #9999A6;
+
+    margin-top: 8px;
+
+    color: var(--glass-muted);
+
+    font-size: 14px;
+    line-height: 1.6;
+
 }
 
+
 .workspace-content .audio-lab {
+
     width: 100%;
     max-width: none;
     margin: 0;
+
 }
 
 
