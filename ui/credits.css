@@ -29,3 +29,11 @@
 @media (max-width:768px) { .credits-author,.credits-project { padding: var(--card-mobile-padding); } .credits-page { gap: var(--card-mobile-gap); } .credits-open { margin: 8px 0 0; } footer .footer-brand { display: block; } }
 @media (prefers-reduced-motion:no-preference) { .credits-page:not([hidden]) { animation: credits-enter 220ms ease both; } @keyframes credits-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } } }
 @media (prefers-reduced-motion:reduce) { .credits-social { transition: none; } }
+
+.brand-dot {
+    /* Общие параметры наследуются из style.css */
+}
+
+.credits-hero .brand-dot {
+    margin-left: .08em;
+}
