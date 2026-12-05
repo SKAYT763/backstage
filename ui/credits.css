@@ -43,7 +43,23 @@
 
 /* Bold Heart Identity */
 
-.credits-open span {
-    font-weight: 900;
-    -webkit-text-stroke: .7px currentColor;
+/* Bold Heart Identity */
+
+.credits-open {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.credits-open .credits-heart {
+    display: block;
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
