@@ -1582,5 +1582,305 @@ export class AudioInspector {
 
     }
 
+   
+    /* =====================================
+       12. MPEG Stream Analysis 1.0
+       ===================================== */
+
+    /* Определяем конец аудиопотока */
+
+    async getMPEGAudioEnd(file) {
+
+        let audioEnd = file.size;
+
+        /* Проверяем наличие ID3v1 */
+
+        if (file.size >= 128) {
+
+            const tag = await this.readBytes(
+
+                file,
+                file.size - 128,
+                3
+
+            );
+
+            if (
+                this.readASCII(tag, 0, 3) === "TAG"
+            ) {
+
+                audioEnd -= 128;
+
+            }
+
+        }
+
+        return audioEnd;
+
+    }
+
+
+    /* Анализируем последовательность фреймов */
+
+    async scanMPEGStream(file, frame) {
+
+        if (
+            !frame ||
+            !frame.header ||
+            !Number.isSafeInteger(frame.offset) ||
+            frame.offset < 0 ||
+            frame.offset >= file.size
+        ) {
+
+            return null;
+
+        }
+
+        const audioEnd =
+            await this.getMPEGAudioEnd(file);
+
+        if (frame.offset >= audioEnd) {
+
+            return null;
+
+        }
+
+
+        /* Настройки чтения */
+
+        const chunkSize = 256 * 1024;
+
+        let chunk = null;
+        let chunkOffset = 0;
+
+        let position = frame.offset;
+
+
+        /* Статистика аудиопотока */
+
+        let frameCount = 0;
+        let totalSamples = 0;
+        let audioBytes = 0;
+
+        let minBitrate = Infinity;
+        let maxBitrate = 0;
+
+        let complete = true;
+
+        const warnings = [];
+
+
+        /* Последовательный анализ */
+
+        while (position < audioEnd) {
+
+            /* Проверяем остаток данных */
+
+            if (audioEnd - position < 4) {
+
+                warnings.push(
+                    "TRUNCATED_MPEG_HEADER"
+                );
+
+                complete = false;
+
+                break;
+
+            }
+
+
+            /* Загружаем новый блок при необходимости */
+
+            if (
+                chunk === null ||
+                position < chunkOffset ||
+                position + 4 >
+                    chunkOffset + chunk.byteLength
+            ) {
+
+                chunkOffset = position;
+
+                chunk = await this.readBytes(
+
+                    file,
+                    chunkOffset,
+
+                    Math.min(
+                        chunkSize,
+                        audioEnd - chunkOffset
+                    )
+
+                );
+
+            }
+
+
+            /* Читаем MPEG-заголовок */
+
+            const localOffset =
+                position - chunkOffset;
+
+            const header =
+                this.readMPEGFrameHeader(
+                    chunk,
+                    localOffset
+                );
+
+            if (header === null) {
+
+                warnings.push(
+                    "INVALID_MPEG_FRAME"
+                );
+
+                complete = false;
+
+                break;
+
+            }
+
+
+            /* Проверяем совместимость фреймов */
+
+            if (
+                !this.areMPEGFramesCompatible(
+                    frame.header,
+                    header
+                )
+            ) {
+
+                warnings.push(
+                    "INCOMPATIBLE_MPEG_FRAME"
+                );
+
+                complete = false;
+
+                break;
+
+            }
+
+
+            /* Проверяем границы фрейма */
+
+            if (
+                position + header.frameLength >
+                audioEnd
+            ) {
+
+                warnings.push(
+                    "TRUNCATED_MPEG_FRAME"
+                );
+
+                complete = false;
+
+                break;
+
+            }
+
+
+            /* Обновляем статистику */
+
+            frameCount++;
+
+            totalSamples +=
+                header.samplesPerFrame;
+
+            audioBytes +=
+                header.frameLength;
+
+            minBitrate = Math.min(
+
+                minBitrate,
+                header.bitrate
+
+            );
+
+            maxBitrate = Math.max(
+
+                maxBitrate,
+                header.bitrate
+
+            );
+
+
+            /* Переходим к следующему фрейму */
+
+            position += header.frameLength;
+
+        }
+
+
+        /* Проверяем наличие аудиоданных */
+
+        if (frameCount === 0) {
+
+            return null;
+
+        }
+
+
+        /* Определяем длительность */
+
+        const duration =
+
+            totalSamples /
+            frame.header.sampleRate;
+
+
+        /* Рассчитываем средний битрейт */
+
+        const averageBitrate = Math.round(
+
+            audioBytes * 8 / duration
+
+        );
+
+
+        /* Определяем режим битрейта */
+
+        const bitrateMode =
+
+            minBitrate !== maxBitrate
+
+                ? "VBR"
+
+                : complete
+                    ? "CBR"
+                    : "Unknown";
+
+
+        /* Возвращаем результат анализа */
+
+        return {
+
+            frameCount,
+            totalSamples,
+
+            audioStart: frame.offset,
+            audioEnd,
+
+            scannedEnd: position,
+
+            audioBytes,
+
+            unscannedBytes:
+                audioEnd - position,
+
+            duration,
+
+            averageBitrate,
+
+            minBitrate,
+            maxBitrate,
+
+            bitrateMode,
+
+            complete,
+
+            warnings
+
+        };
+
+    }
+
 
 }
