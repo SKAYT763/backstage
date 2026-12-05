@@ -20,7 +20,14 @@
 .credits-project dl div { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .credits-project dt { color: var(--muted); }
 .credits-thanks { text-align: center; padding: 24px 8px; }
-.credits-thanks span { color: var(--accent); font-size: 32px; }
+
+.credits-thanks span {
+    color: var(--accent);
+    font-size: 32px;
+    font-weight: 900;
+    -webkit-text-stroke: 1px currentColor;
+}
+
 .credits-open, .credits-back { background: transparent; color: var(--accent); border: 1px solid var(--glass-border); border-radius: 12px; padding: 8px 12px; font: inherit; font-size: 12px; cursor: pointer; }
 .credits-back { justify-self: start; }
 .credits-open { margin-left: 12px; }
@@ -30,10 +37,13 @@
 @media (prefers-reduced-motion:no-preference) { .credits-page:not([hidden]) { animation: credits-enter 220ms ease both; } @keyframes credits-enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } } }
 @media (prefers-reduced-motion:reduce) { .credits-social { transition: none; } }
 
-.brand-dot {
-    /* Общие параметры наследуются из style.css */
-}
-
 .credits-hero .brand-dot {
     margin-left: .08em;
+}
+
+/* Bold Heart Identity */
+
+.credits-open span {
+    font-weight: 900;
+    -webkit-text-stroke: .7px currentColor;
 }
