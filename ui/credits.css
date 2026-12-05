@@ -63,3 +63,118 @@
     stroke-linecap: round;
     stroke-linejoin: round;
 }
+
+
+/* =========================================
+   AUTHOR CARD MOTION 1.0
+   Purple Elevation + Artist Focus
+   ========================================= */
+
+.credits-author {
+    position: relative;
+    transition:
+        transform 420ms cubic-bezier(.2, .75, .25, 1),
+        border-color 420ms ease,
+        box-shadow 420ms ease;
+}
+
+.credits-profile img {
+    transition:
+        transform 420ms cubic-bezier(.2, .75, .25, 1),
+        border-color 420ms ease,
+        box-shadow 420ms ease;
+}
+
+.credits-author .credits-accent {
+    transition: text-shadow 420ms ease;
+}
+
+/* Desktop Hover */
+
+@media (hover: hover) and (pointer: fine) {
+
+    .credits-author:hover {
+        z-index: 1;
+
+        transform:
+            translateY(-6px)
+            scale(1.025);
+
+        border-color: var(--accent);
+
+        box-shadow:
+            0 16px 40px rgba(0, 0, 0, .38),
+            0 0 30px rgba(167, 139, 250, .19),
+            inset 0 1px 3px rgba(230, 212, 255, .25);
+    }
+
+    .credits-author:hover .credits-profile img {
+        transform: scale(1.08);
+
+        border-color: var(--accent);
+
+        box-shadow:
+            0 0 24px rgba(167, 139, 250, .40);
+    }
+
+    .credits-author:hover .credits-accent {
+        text-shadow:
+            0 0 12px rgba(167, 139, 250, .50);
+    }
+
+}
+
+/* Accessibility — Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .credits-author,
+    .credits-profile img,
+    .credits-author .credits-accent {
+        transition: none;
+    }
+
+    .credits-author:hover,
+    .credits-author:hover .credits-profile img {
+        transform: none;
+    }
+
+}
+
+
+/* =========================================
+   AMBIENT DIMMING 1.0
+   Purple Focus
+   ========================================= */
+
+@supports selector(:has(*)) {
+
+    @media (hover: hover) and (pointer: fine) {
+
+        .credits-page > :not(.credits-author) {
+            transition: filter 420ms ease;
+        }
+
+        .credits-page:has(.credits-author:hover)
+        > :not(.credits-author) {
+            filter: brightness(.80);
+        }
+
+    }
+
+    /* Accessibility — Reduced Motion */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .credits-page > :not(.credits-author) {
+            transition: none;
+        }
+
+        .credits-page:has(.credits-author:hover)
+        > :not(.credits-author) {
+            filter: none;
+        }
+
+    }
+
+}
