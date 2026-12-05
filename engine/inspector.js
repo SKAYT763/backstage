@@ -1031,4 +1031,284 @@ export class AudioInspector {
 
     }
 
+   
+    /* =====================================
+       10. ID3 & MPEG Frame Detection 1.0
+       ===================================== */
+
+    readSynchsafeInteger(view, offset = 0) {
+
+        if (
+            !Number.isSafeInteger(offset) ||
+            offset < 0 ||
+            offset + 4 > view.byteLength
+        ) {
+
+            return null;
+
+        }
+
+        let value = 0;
+
+        for (let i = 0; i < 4; i++) {
+
+            const byte = view.getUint8(offset + i);
+
+            if ((byte & 0x80) !== 0) {
+
+                return null;
+
+            }
+
+            value = (value << 7) | byte;
+
+        }
+
+        return value;
+
+    }
+
+
+    /* Определяем размер ID3v2 */
+
+    async readID3v2(file, result) {
+
+        const header = await this.readBytes(
+            file, 0, 10
+        );
+
+        if (
+            this.readASCII(header, 0, 3) !== "ID3"
+        ) {
+
+            return 0;
+
+        }
+
+        if (header.byteLength < 10) {
+
+            result.warnings.push(
+                "TRUNCATED_ID3_HEADER"
+            );
+
+            return null;
+
+        }
+
+        const version = header.getUint8(3);
+        const revision = header.getUint8(4);
+        const flags = header.getUint8(5);
+
+        if (
+            ![2, 3, 4].includes(version) ||
+            revision === 255
+        ) {
+
+            result.warnings.push(
+                "UNSUPPORTED_ID3_VERSION"
+            );
+
+            return null;
+
+        }
+
+        const allowedFlags = {
+
+            2: 0xC0,
+            3: 0xE0,
+            4: 0xF0
+
+        };
+
+        if ((flags & ~allowedFlags[version]) !== 0) {
+
+            result.warnings.push(
+                "INVALID_ID3_FLAGS"
+            );
+
+            return null;
+
+        }
+
+        const tagSize = this.readSynchsafeInteger(
+            header, 6
+        );
+
+        if (tagSize === null) {
+
+            result.warnings.push(
+                "INVALID_ID3_SIZE"
+            );
+
+            return null;
+
+        }
+
+        const hasFooter =
+
+            version === 4 &&
+            (flags & 0x10) !== 0;
+
+        const audioOffset =
+
+            10 + tagSize + (hasFooter ? 10 : 0);
+
+        if (audioOffset > file.size) {
+
+            result.warnings.push(
+                "TRUNCATED_ID3_TAG"
+            );
+
+            return null;
+
+        }
+
+        return audioOffset;
+
+    }
+
+
+    /* Сравниваем параметры MPEG-фреймов */
+
+    areMPEGFramesCompatible(first, next) {
+
+        return (
+
+            first !== null &&
+            next !== null &&
+
+            first.version === next.version &&
+            first.layer === next.layer &&
+            first.sampleRate === next.sampleRate &&
+            first.channels === next.channels
+
+        );
+
+    }
+
+
+    /* Поиск начала аудиопотока */
+
+    async findMPEGFrame(file, startOffset = 0) {
+
+        if (
+            !Number.isSafeInteger(startOffset) ||
+            startOffset < 0 ||
+            startOffset > file.size
+        ) {
+
+            return null;
+
+        }
+
+        /* Ограничиваем область поиска */
+
+        const scanLimit = 256 * 1024;
+
+        const scanLength = Math.min(
+            scanLimit,
+            file.size - startOffset
+        );
+
+        if (scanLength < 4) {
+
+            return null;
+
+        }
+
+        /* Запас для проверки соседних фреймов */
+
+        const view = await this.readBytes(
+
+            file,
+            startOffset,
+            scanLength + 8192
+
+        );
+
+        for (
+            let offset = 0;
+            offset < scanLength &&
+            offset + 4 <= view.byteLength;
+            offset++
+        ) {
+
+            if (view.getUint8(offset) !== 0xFF) {
+
+                continue;
+
+            }
+
+            const first = this.readMPEGFrameHeader(
+                view, offset
+            );
+
+            if (first === null) {
+
+                continue;
+
+            }
+
+            const secondOffset =
+
+                offset + first.frameLength;
+
+            const second = this.readMPEGFrameHeader(
+                view, secondOffset
+            );
+
+            if (
+                !this.areMPEGFramesCompatible(
+                    first, second
+                )
+            ) {
+
+                continue;
+
+            }
+
+            const thirdOffset =
+
+                secondOffset + second.frameLength;
+
+            const third = this.readMPEGFrameHeader(
+                view, thirdOffset
+            );
+
+            if (
+                !this.areMPEGFramesCompatible(
+                    first, third
+                )
+            ) {
+
+                continue;
+
+            }
+
+            if (
+                thirdOffset + third.frameLength >
+                view.byteLength
+            ) {
+
+                continue;
+
+            }
+
+            return {
+
+                offset: startOffset + offset,
+
+                header: first,
+
+                confirmedFrames: 3
+
+            };
+
+        }
+
+        return null;
+
+    }
+
+
 }
