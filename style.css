@@ -171,10 +171,17 @@ body {
     display: inline-block;
     width: .20em;
     height: .20em;
-    margin-left: .09em;
+    min-width: .20em;
+    min-height: .20em;
+    aspect-ratio: 1 / 1;
+    flex-shrink: 0;
+    margin-left: 0;
+    padding: 0;
+    border: 0;
     background: var(--accent);
     border-radius: 0;
     vertical-align: baseline;
+    box-sizing: border-box;
 }
 
 .version {
