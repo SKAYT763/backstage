@@ -169,8 +169,8 @@ body {
 
 .brand-dot {
     display: inline-block;
-    width: .23em;
-    height: .23em;
+    width: .20em;
+    height: .20em;
     margin-left: .09em;
     background: var(--accent);
     border-radius: 0;
