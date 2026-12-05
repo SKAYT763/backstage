@@ -257,47 +257,183 @@
 }
 
 
-/* 7. Содержимое вкладок */
+/* ========================================
+   7. Module Placeholder
+   Graphite Surface 1.0
+   ======================================== */
+
+
+/* Tab Content */
 
 .tab-panel {
-    padding-top: 20px;
+
+    min-width: 0;
+
+    padding-top: var(--card-gap);
+
 }
+
 
 .tab-panel h2 {
+
     font-size: 20px;
+    font-weight: 600;
+
+    color: var(--text);
+
     margin-bottom: 14px;
+
 }
+
+
+/* Graphite Module Surface */
 
 .module-placeholder {
+
     position: relative;
 
-    padding: 30px 24px;
+    display: flex;
+    flex-direction: column;
 
-    background: #202027;
+    gap: 12px;
 
-    border: 1px solid #30303A;
-    border-radius: 12px;
+    min-width: 0;
+
+    padding: var(--card-padding);
+
+    background: var(--graphite-surface);
+
+    color: var(--graphite-text);
+
+    border: 1px solid var(--graphite-border);
+    border-radius: var(--card-radius);
+
+    box-shadow: var(--graphite-shadow);
+
 }
+
+
+/* Placeholder Header */
+
+.placeholder-header {
+
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    min-width: 0;
+
+}
+
+
+/* Placeholder Icon */
+
+.placeholder-icon {
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+
+    flex-shrink: 0;
+
+    background: rgba(167, 139, 250, 0.12);
+
+    color: var(--accent);
+
+    border-radius: var(--icon-radius);
+
+}
+
+
+.placeholder-icon svg {
+
+    display: block;
+
+    width: 25px;
+    height: 25px;
+
+    fill: none;
+    stroke: currentColor;
+
+    stroke-width: 1.7;
+
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+}
+
+
+/* Development Status */
 
 .module-placeholder .status {
+
     position: static;
+
     display: inline-block;
 
-    color: #A78BFA;
-    font-size: 10px;
+    margin: 0;
 
-    margin-bottom: 16px;
+    color: var(--accent);
+
+    font-size: 10px;
+    font-weight: 500;
+
+    letter-spacing: 1px;
+
+    text-align: right;
+
+    overflow-wrap: anywhere;
+
 }
+
+
+/* Placeholder Typography */
 
 .module-placeholder h3 {
+
+    min-width: 0;
+
+    margin: 0;
+
+    color: var(--graphite-text);
+
     font-size: 20px;
-    margin-bottom: 10px;
+    font-weight: 600;
+
+    line-height: 1.3;
+
+    overflow-wrap: anywhere;
+
 }
 
+
 .module-placeholder p {
-    color: #9999A6;
+
+    margin: 0;
+
+    color: var(--graphite-muted);
+
     font-size: 14px;
     line-height: 1.6;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+.module-placeholder .help-label {
+
+    min-width: 0;
+
 }
 
 
@@ -371,9 +507,10 @@
     }
 
     .module-placeholder {
-        padding: 22px 16px;
-    }
+    padding: var(--card-mobile-padding);
 
+    gap: var(--card-mobile-gap);
+    }
 }
 
 
