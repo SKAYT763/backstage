@@ -1,3 +1,4 @@
+import { CreditsUI } from "./ui/credits.js";
 
 /* =====================================
    BACKSTAGE by SKAYT
@@ -395,3 +396,7 @@ smartHelp.init();
 console.log(
     "BACKSTAGE Smart Help 1.0: Ready"
 );
+
+/* 14. Credits 1.0 */
+const creditsUI = new CreditsUI(navigation);
+creditsUI.init();

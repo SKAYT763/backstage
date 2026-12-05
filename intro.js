@@ -84,7 +84,7 @@
         </svg>
 
         <div class="intro-wordmark">
-            BACKSTAGE<span>.</span>
+            BACKSTAGE<span class="brand-dot" aria-hidden="true"></span>
         </div>
 
         <div class="intro-author">

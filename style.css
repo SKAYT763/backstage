@@ -167,8 +167,14 @@ body {
     letter-spacing: -1px;
 }
 
-.logo span {
-    color: var(--accent);
+.brand-dot {
+    display: inline-block;
+    width: .23em;
+    height: .23em;
+    margin-left: .09em;
+    background: var(--accent);
+    border-radius: 0;
+    vertical-align: baseline;
 }
 
 .version {
