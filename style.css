@@ -184,6 +184,10 @@ body {
     box-sizing: border-box;
 }
 
+.logo .brand-dot {
+    margin-left: .08em;
+}
+
 .version {
     font-size: 10px;
     letter-spacing: 1px;
