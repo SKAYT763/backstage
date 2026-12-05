@@ -797,9 +797,6 @@ export class AudioInspector {
 
     }
 
-   
-}
-
 
     /* =====================================
        9. MPEG Frame Engine 1.0
@@ -1033,3 +1030,5 @@ export class AudioInspector {
         };
 
     }
+
+}
