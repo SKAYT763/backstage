@@ -799,3 +799,237 @@ export class AudioInspector {
 
    
 }
+
+
+    /* =====================================
+       9. MPEG Frame Engine 1.0
+       ===================================== */
+
+    readMPEGFrameHeader(view, offset = 0) {
+
+        /* Проверяем границы данных */
+
+        if (
+            !Number.isSafeInteger(offset) ||
+            offset < 0 ||
+            offset + 4 > view.byteLength
+        ) {
+
+            return null;
+
+        }
+
+
+        /* Читаем четыре байта заголовка */
+
+        const byte1 = view.getUint8(offset);
+        const byte2 = view.getUint8(offset + 1);
+        const byte3 = view.getUint8(offset + 2);
+        const byte4 = view.getUint8(offset + 3);
+
+
+        /* Проверяем синхронизацию */
+
+        const sync =
+            byte1 === 0xFF &&
+            (byte2 & 0xE0) === 0xE0;
+
+        if (!sync) {
+
+            return null;
+
+        }
+
+
+        /* Извлекаем индексы */
+
+        const versionIndex =
+            (byte2 >> 3) & 0x03;
+
+        const layerIndex =
+            (byte2 >> 1) & 0x03;
+
+        const bitrateIndex =
+            (byte3 >> 4) & 0x0F;
+
+        const sampleRateIndex =
+            (byte3 >> 2) & 0x03;
+
+        const padding =
+            (byte3 >> 1) & 0x01;
+
+        const channelModeIndex =
+            (byte4 >> 6) & 0x03;
+
+        const emphasis =
+            byte4 & 0x03;
+
+
+        /* Проверяем допустимость значений */
+
+        if (
+            versionIndex === 1 ||
+            layerIndex !== 1 ||
+            bitrateIndex === 0 ||
+            bitrateIndex === 15 ||
+            sampleRateIndex === 3 ||
+            emphasis === 2
+        ) {
+
+            return null;
+
+        }
+
+
+        /* Версии MPEG */
+
+        const versions = {
+
+            0: "2.5",
+            2: "2",
+            3: "1"
+
+        };
+
+        const version = versions[versionIndex];
+
+        const isMPEG1 = version === "1";
+
+
+        /* Таблицы битрейтов Layer III */
+
+        const bitrateTableMPEG1 = [
+
+            0, 32, 40, 48,
+            56, 64, 80, 96,
+            112, 128, 160, 192,
+            224, 256, 320, 0
+
+        ];
+
+        const bitrateTableMPEG2 = [
+
+            0, 8, 16, 24,
+            32, 40, 48, 56,
+            64, 80, 96, 112,
+            128, 144, 160, 0
+
+        ];
+
+        const bitrateTable = isMPEG1
+
+            ? bitrateTableMPEG1
+            : bitrateTableMPEG2;
+
+        const bitrate =
+            bitrateTable[bitrateIndex] * 1000;
+
+
+        /* Таблицы частот дискретизации */
+
+        const sampleRateTables = {
+
+            "1": [44100, 48000, 32000],
+
+            "2": [22050, 24000, 16000],
+
+            "2.5": [11025, 12000, 8000]
+
+        };
+
+        const sampleRate =
+
+            sampleRateTables[version][
+                sampleRateIndex
+            ];
+
+
+        /* Режим каналов */
+
+        const channelModes = [
+
+            "Stereo",
+            "Joint Stereo",
+            "Dual Channel",
+            "Mono"
+
+        ];
+
+        const channelMode =
+            channelModes[channelModeIndex];
+
+        const channels =
+            channelModeIndex === 3 ? 1 : 2;
+
+
+        /* Количество сэмплов во фрейме */
+
+        const samplesPerFrame =
+            isMPEG1 ? 1152 : 576;
+
+
+        /* Размер фрейма в байтах */
+
+        const coefficient =
+            isMPEG1 ? 144 : 72;
+
+        const frameLength = Math.floor(
+
+            coefficient * bitrate / sampleRate
+
+        ) + padding;
+
+
+        /* Наличие CRC */
+
+        const hasCRC =
+            (byte2 & 0x01) === 0;
+
+
+        /* Размер Side Information */
+
+        const sideInfoLength = isMPEG1
+
+            ? (channels === 1 ? 17 : 32)
+
+            : (channels === 1 ? 9 : 17);
+
+
+        /* Проверяем минимальный размер */
+
+        const minimumFrameLength =
+
+            4 +
+            (hasCRC ? 2 : 0) +
+            sideInfoLength;
+
+        if (frameLength < minimumFrameLength) {
+
+            return null;
+
+        }
+
+
+        /* Возвращаем характеристики фрейма */
+
+        return {
+
+            version,
+            layer: 3,
+
+            bitrate,
+            sampleRate,
+
+            channels,
+            channelMode,
+
+            padding,
+            samplesPerFrame,
+            frameLength,
+
+            hasCRC,
+            sideInfoLength
+
+        };
+
+    }
