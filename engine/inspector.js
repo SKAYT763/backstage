@@ -1310,5 +1310,277 @@ export class AudioInspector {
 
     }
 
+   
+    /* =====================================
+       11. VBR Header Engine 1.0
+       ===================================== */
+
+    readXingHeader(view, header) {
+
+        const offset =
+
+            4 +
+            (header.hasCRC ? 2 : 0) +
+            header.sideInfoLength;
+
+        const limit = Math.min(
+            view.byteLength,
+            header.frameLength
+        );
+
+        if (offset + 8 > limit) {
+
+            return null;
+
+        }
+
+        const signature = this.readASCII(
+            view, offset, 4
+        );
+
+        if (
+            signature !== "Xing" &&
+            signature !== "Info"
+        ) {
+
+            return null;
+
+        }
+
+        const flags = view.getUint32(
+            offset + 4, false
+        );
+
+        if ((flags & ~0x0F) !== 0) {
+
+            return null;
+
+        }
+
+        let cursor = offset + 8;
+
+        let frameCount = null;
+        let byteCount = null;
+        let quality = null;
+
+
+        /* Frame Count */
+
+        if (flags & 0x01) {
+
+            if (cursor + 4 > limit) {
+
+                return null;
+
+            }
+
+            frameCount = view.getUint32(
+                cursor, false
+            );
+
+            cursor += 4;
+
+        }
+
+
+        /* Byte Count */
+
+        if (flags & 0x02) {
+
+            if (cursor + 4 > limit) {
+
+                return null;
+
+            }
+
+            byteCount = view.getUint32(
+                cursor, false
+            );
+
+            cursor += 4;
+
+        }
+
+
+        /* Seek Table */
+
+        if (flags & 0x04) {
+
+            if (cursor + 100 > limit) {
+
+                return null;
+
+            }
+
+            cursor += 100;
+
+        }
+
+
+        /* Quality */
+
+        if (flags & 0x08) {
+
+            if (cursor + 4 > limit) {
+
+                return null;
+
+            }
+
+            quality = view.getUint32(
+                cursor, false
+            );
+
+        }
+
+
+        /* Проверяем значения */
+
+        if (
+            frameCount === 0 ||
+            byteCount === 0
+        ) {
+
+            return null;
+
+        }
+
+        return {
+
+            type: signature,
+
+            bitrateModeHint:
+
+                signature === "Info"
+                    ? "CBR"
+                    : "VBR",
+
+            frameCount,
+            byteCount,
+            quality
+
+        };
+
+    }
+
+
+    /* Читаем заголовок VBRI */
+
+    readVBRIHeader(view, header) {
+
+        const offset = 36;
+
+        const limit = Math.min(
+            view.byteLength,
+            header.frameLength
+        );
+
+        if (offset + 26 > limit) {
+
+            return null;
+
+        }
+
+        if (
+            this.readASCII(
+                view, offset, 4
+            ) !== "VBRI"
+        ) {
+
+            return null;
+
+        }
+
+        const version = view.getUint16(
+            offset + 4, false
+        );
+
+        if (version !== 1) {
+
+            return null;
+
+        }
+
+        const quality = view.getUint16(
+            offset + 8, false
+        );
+
+        const byteCount = view.getUint32(
+            offset + 10, false
+        );
+
+        const frameCount = view.getUint32(
+            offset + 14, false
+        );
+
+        if (
+            frameCount === 0 ||
+            byteCount === 0
+        ) {
+
+            return null;
+
+        }
+
+        return {
+
+            type: "VBRI",
+
+            bitrateModeHint: "VBR",
+
+            frameCount,
+            byteCount,
+            quality
+
+        };
+
+    }
+
+
+    /* Поиск специальных MPEG-заголовков */
+
+    async readVBRHeader(file, frame) {
+
+        if (
+            !frame ||
+            !frame.header ||
+            !Number.isSafeInteger(frame.offset) ||
+            frame.offset < 0 ||
+            !Number.isSafeInteger(
+                frame.header.frameLength
+            ) ||
+            frame.header.frameLength < 4 ||
+            frame.offset +
+                frame.header.frameLength > file.size
+        ) {
+
+            return null;
+
+        }
+
+        const view = await this.readBytes(
+
+            file,
+            frame.offset,
+            frame.header.frameLength
+
+        );
+
+        const xing = this.readXingHeader(
+            view, frame.header
+        );
+
+        if (xing !== null) {
+
+            return xing;
+
+        }
+
+        return this.readVBRIHeader(
+            view, frame.header
+        );
+
+    }
+
 
 }
