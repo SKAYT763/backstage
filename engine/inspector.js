@@ -39,6 +39,12 @@ export class AudioInspector {
 
         result.format = this.detectFormat(header);
 
+       if (result.format === "WAV") {
+
+    await this.parseWAV(file, result);
+
+}
+
         if (result.format === "UNKNOWN") {
 
             result.warnings.push(
@@ -247,6 +253,374 @@ export class AudioInspector {
             emphasis !== 2
 
         );
+
+    }
+
+   
+    /* =====================================
+       7. WAV Parser 1.0
+       ===================================== */
+
+    async parseWAV(file, result) {
+
+        const header = await this.readBytes(
+            file, 0, 12
+        );
+
+        const riffEnd =
+            header.getUint32(4, true) + 8;
+
+        if (riffEnd < 12) {
+
+            result.warnings.push(
+                "INVALID_RIFF_SIZE"
+            );
+
+            return;
+
+        }
+
+        if (riffEnd > file.size) {
+
+            result.warnings.push(
+                "TRUNCATED_RIFF"
+            );
+
+        }
+
+        const limit = Math.min(
+            riffEnd, file.size
+        );
+
+        let offset = 12;
+        let fmt = null;
+        let dataSize = null;
+        let chunkCount = 0;
+
+
+        /* Обход блоков RIFF */
+
+        while (offset + 8 <= limit) {
+
+            if (++chunkCount > 4096) {
+
+                result.warnings.push(
+                    "CHUNK_LIMIT_REACHED"
+                );
+
+                break;
+
+            }
+
+            const chunk = await this.readBytes(
+                file, offset, 8
+            );
+
+            const chunkId = this.readASCII(
+                chunk, 0, 4
+            );
+
+            const chunkSize =
+                chunk.getUint32(4, true);
+
+            const dataOffset = offset + 8;
+            const dataEnd = dataOffset + chunkSize;
+
+            if (dataEnd > limit) {
+
+                result.warnings.push(
+                    "TRUNCATED_CHUNK"
+                );
+
+                break;
+
+            }
+
+
+            /* Блок описания формата */
+
+            if (chunkId === "fmt " && fmt === null) {
+
+                if (chunkSize < 16) {
+
+                    result.warnings.push(
+                        "INVALID_FMT_CHUNK"
+                    );
+
+                    return;
+
+                }
+
+                fmt = await this.readBytes(
+                    file,
+                    dataOffset,
+                    Math.min(chunkSize, 40)
+                );
+
+            }
+
+
+            /* Блок аудиоданных */
+
+            if (chunkId === "data") {
+
+                if (dataSize !== null) {
+
+                    result.warnings.push(
+                        "MULTIPLE_DATA_CHUNKS"
+                    );
+
+                    return;
+
+                }
+
+                dataSize = chunkSize;
+
+            }
+
+
+            /* Переход к следующему блоку */
+
+            offset =
+                dataEnd + (chunkSize % 2);
+
+            if (offset > limit) {
+
+                result.warnings.push(
+                    "MISSING_CHUNK_PADDING"
+                );
+
+                break;
+
+            }
+
+        }
+
+
+        /* Проверяем наличие fmt */
+
+        if (fmt === null) {
+
+            result.warnings.push(
+                "MISSING_FMT_CHUNK"
+            );
+
+            return;
+
+        }
+
+
+        /* Читаем основные характеристики */
+
+        let audioFormat =
+            fmt.getUint16(0, true);
+
+        const channels =
+            fmt.getUint16(2, true);
+
+        const sampleRate =
+            fmt.getUint32(4, true);
+
+        const byteRate =
+            fmt.getUint32(8, true);
+
+        const blockAlign =
+            fmt.getUint16(12, true);
+
+        const containerBits =
+            fmt.getUint16(14, true);
+
+        let bitDepth = containerBits;
+
+
+        /* WAVE_FORMAT_EXTENSIBLE */
+
+        if (audioFormat === 0xFFFE) {
+
+            if (
+                fmt.byteLength < 40 ||
+                fmt.getUint16(16, true) < 22
+            ) {
+
+                result.warnings.push(
+                    "INVALID_EXTENSIBLE_FORMAT"
+                );
+
+                return;
+
+            }
+
+            bitDepth = fmt.getUint16(18, true);
+
+            const guidTail = [
+                0x00, 0x00, 0x10, 0x00,
+                0x80, 0x00, 0x00, 0xAA,
+                0x00, 0x38, 0x9B, 0x71
+            ];
+
+            const standardGuid =
+                guidTail.every(
+                    (value, index) =>
+                        fmt.getUint8(28 + index)
+                            === value
+                );
+
+            if (!standardGuid) {
+
+                result.warnings.push(
+                    "UNSUPPORTED_WAV_SUBFORMAT"
+                );
+
+                return;
+
+            }
+
+            audioFormat =
+                fmt.getUint32(24, true);
+
+        }
+
+
+        /* Проверяем базовые параметры */
+
+        if (
+            channels === 0 ||
+            sampleRate === 0 ||
+            blockAlign === 0
+        ) {
+
+            result.warnings.push(
+                "INVALID_WAV_PARAMETERS"
+            );
+
+            return;
+
+        }
+
+        result.channels = channels;
+        result.sampleRate = sampleRate;
+
+
+        /* Определяем кодек */
+
+        if (audioFormat === 1) {
+
+            result.codec = "PCM";
+            result.lossless = true;
+
+        } else if (audioFormat === 3) {
+
+            result.codec = "IEEE Float";
+            result.lossless = true;
+
+        } else {
+
+            result.warnings.push(
+                "UNSUPPORTED_WAV_CODEC"
+            );
+
+            return;
+
+        }
+
+
+        /* Проверяем битность */
+
+        const supportedBits =
+            audioFormat === 1
+                ? [8, 16, 24, 32]
+                : [32, 64];
+
+        if (
+            !supportedBits.includes(containerBits) ||
+            bitDepth === 0 ||
+            bitDepth > containerBits ||
+            (
+                audioFormat === 3 &&
+                bitDepth !== containerBits
+            )
+        ) {
+
+            result.warnings.push(
+                "INVALID_OR_UNSUPPORTED_BIT_DEPTH"
+            );
+
+            return;
+
+        }
+
+        result.bitDepth = bitDepth;
+
+
+        /* Проверяем размер аудиофрейма */
+
+        const expectedBlockAlign =
+            channels * (containerBits / 8);
+
+        if (blockAlign !== expectedBlockAlign) {
+
+            result.warnings.push(
+                "INVALID_BLOCK_ALIGN"
+            );
+
+            return;
+
+        }
+
+
+        /* Рассчитываем битрейт */
+
+        const expectedByteRate =
+            sampleRate * blockAlign;
+
+        result.bitrate = expectedByteRate * 8;
+
+        if (byteRate !== expectedByteRate) {
+
+            result.warnings.push(
+                "BYTE_RATE_MISMATCH"
+            );
+
+        }
+
+
+        /* Проверяем наличие аудиоданных */
+
+        if (dataSize === null) {
+
+            result.warnings.push(
+                "MISSING_DATA_CHUNK"
+            );
+
+            return;
+
+        }
+
+        if (dataSize === 0) {
+
+            result.warnings.push(
+                "EMPTY_AUDIO_DATA"
+            );
+
+        }
+
+        if (dataSize % blockAlign !== 0) {
+
+            result.warnings.push(
+                "INCOMPLETE_AUDIO_FRAME"
+            );
+
+        }
+
+
+        /* Рассчитываем длительность */
+
+        const totalFrames = Math.floor(
+            dataSize / blockAlign
+        );
+
+        result.duration =
+            totalFrames / sampleRate;
 
     }
 
