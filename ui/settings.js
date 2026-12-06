@@ -411,6 +411,8 @@ export class PersonalizationEngine {
 
     }
 
+}
+
 
 /* 7. SETTINGS CENTER */
 
