@@ -1665,6 +1665,14 @@ export class AudioInspector {
         let minBitrate = Infinity;
         let maxBitrate = 0;
 
+       /* Статистика без первого MPEG-фрейма */
+
+let tailMinBitrate = Infinity;
+let tailMaxBitrate = 0;
+
+let firstFrameBytes = 0;
+let firstFrameSamples = 0;
+
         let complete = true;
 
         const warnings = [];
@@ -1781,6 +1789,26 @@ export class AudioInspector {
 
             frameCount++;
 
+           if (frameCount === 1) {
+
+    firstFrameBytes = header.frameLength;
+
+    firstFrameSamples = header.samplesPerFrame;
+
+} else {
+
+    tailMinBitrate = Math.min(
+        tailMinBitrate,
+        header.bitrate
+    );
+
+    tailMaxBitrate = Math.max(
+        tailMaxBitrate,
+        header.bitrate
+    );
+
+}
+
             totalSamples +=
                 header.samplesPerFrame;
 
@@ -1871,6 +1899,19 @@ export class AudioInspector {
 
             minBitrate,
             maxBitrate,
+           
+           firstFrameBytes,
+firstFrameSamples,
+
+tailMinBitrate:
+    frameCount > 1
+        ? tailMinBitrate
+        : null,
+
+tailMaxBitrate:
+    frameCount > 1
+        ? tailMaxBitrate
+        : null,
 
             bitrateMode,
 
@@ -1957,12 +1998,21 @@ export class AudioInspector {
 
         }
 
+       
+/* Корректировка служебного фрейма */
+
+const resolvedStream = this.reconcileMPEGStream(
+    frame,
+    vbr,
+    stream
+);
+       
 
         /* Измеренные характеристики */
 
-        result.duration = stream.duration;
-        result.bitrate = stream.averageBitrate;
-        result.bitrateMode = stream.bitrateMode;
+result.duration = resolvedStream.duration;
+result.bitrate = resolvedStream.averageBitrate;
+result.bitrateMode = resolvedStream.bitrateMode;
 
 
         /* Проверяем специальные заголовки */
@@ -1971,7 +2021,7 @@ export class AudioInspector {
 
             if (
                 vbr.frameCount !== null &&
-                vbr.frameCount !== stream.frameCount
+                vbr.frameCount !== resolvedStream.frameCount
             ) {
 
                 result.warnings.push(
@@ -1994,6 +2044,175 @@ export class AudioInspector {
         }
 
         return result;
+
+    }
+
+   
+    /* =====================================
+       14. MPEG Frame Reconciliation 1.0
+       ===================================== */
+
+    reconcileMPEGStream(frame, vbr, stream) {
+
+        if (!frame?.header || !stream) {
+
+            return stream;
+
+        }
+
+        if (!stream.complete || !vbr) {
+
+            return stream;
+
+        }
+
+
+        /* Проверяем тип заголовка */
+
+        const isXingInfo =
+
+            vbr.type === "Xing" ||
+            vbr.type === "Info";
+
+
+        /* Проверяем согласованность данных */
+
+        const separateMetadataFrame =
+
+            isXingInfo &&
+
+            Number.isSafeInteger(vbr.frameCount) &&
+
+            stream.frameCount > 1 &&
+
+            vbr.frameCount ===
+                stream.frameCount - 1 &&
+
+            (
+                vbr.byteCount === null ||
+                vbr.byteCount === stream.audioBytes
+            );
+
+
+        if (!separateMetadataFrame) {
+
+            return stream;
+
+        }
+
+
+        /* Проверяем статистику первого фрейма */
+
+        if (
+
+            !Number.isSafeInteger(
+                stream.firstFrameBytes
+            ) ||
+
+            stream.firstFrameBytes <= 0 ||
+
+            stream.firstFrameBytes >=
+                stream.audioBytes ||
+
+            !Number.isSafeInteger(
+                stream.firstFrameSamples
+            ) ||
+
+            stream.firstFrameSamples <= 0 ||
+
+            stream.firstFrameSamples >=
+                stream.totalSamples ||
+
+            !Number.isFinite(
+                stream.tailMinBitrate
+            ) ||
+
+            !Number.isFinite(
+                stream.tailMaxBitrate
+            ) ||
+
+            stream.tailMinBitrate <= 0 ||
+
+            stream.tailMaxBitrate <
+                stream.tailMinBitrate
+
+        ) {
+
+            return stream;
+
+        }
+
+
+        /* Исключаем предполагаемый
+           служебный фрейм */
+
+        const frameCount =
+            stream.frameCount - 1;
+
+        const totalSamples =
+
+            stream.totalSamples -
+            stream.firstFrameSamples;
+
+        const audioBytes =
+
+            stream.audioBytes -
+            stream.firstFrameBytes;
+
+        const duration =
+
+            totalSamples /
+            frame.header.sampleRate;
+
+        if (
+            !Number.isFinite(duration) ||
+            duration <= 0
+        ) {
+
+            return stream;
+
+        }
+
+        const averageBitrate = Math.round(
+
+            audioBytes * 8 / duration
+
+        );
+
+
+        /* Возвращаем скорректированную копию */
+
+        return {
+
+            ...stream,
+
+            rawFrameCount: stream.frameCount,
+            rawTotalSamples: stream.totalSamples,
+            rawAudioBytes: stream.audioBytes,
+
+            metadataFrameExcluded: true,
+
+            frameCount,
+            totalSamples,
+            audioBytes,
+            duration,
+            averageBitrate,
+
+            minBitrate:
+                stream.tailMinBitrate,
+
+            maxBitrate:
+                stream.tailMaxBitrate,
+
+            bitrateMode:
+
+                stream.tailMinBitrate ===
+                stream.tailMaxBitrate
+
+                    ? "CBR"
+                    : "VBR"
+
+        };
 
     }
 
