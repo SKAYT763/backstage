@@ -118,10 +118,73 @@ export class PersonalizationEngine {
             new WeakMap();
 
     }
-
+    
     init() {
 
+        this.registerGlassSurfaces();
+
         this.apply();
+
+        window.matchMedia("(max-width: 768px)")
+            .addEventListener("change", () => {
+
+                this.applyMaterials(
+                    this.preferences.get()
+                );
+
+            });
+
+    }
+
+    registerGlassSurfaces() {
+
+        const surfaces = {
+
+            ".header": "crystal",
+
+            ".workspace-sidebar": "deep",
+
+            ".home-card": "purple",
+
+            ".home-card-info": "frosted",
+
+            ".audio-lab": "purple",
+
+            ".module-tabs": "crystal",
+
+            ".module-placeholder": "deep",
+
+            ".credits-author": "purple",
+
+            ".credits-social": "deep",
+
+            ".credits-project": "deep",
+
+            ".settings-dialog": "frosted",
+
+            ".settings-group": "crystal",
+
+            ".settings-trigger": "crystal",
+
+            ".settings-close": "crystal",
+
+            ".settings-reset": "crystal",
+
+            ".smart-help": "frosted"
+
+        };
+
+        for (const [selector, material]
+            of Object.entries(surfaces)) {
+
+            document.querySelectorAll(selector)
+                .forEach(element => {
+
+                    element.dataset.glass = material;
+
+                });
+
+        }
 
     }
 
@@ -263,8 +326,14 @@ export class PersonalizationEngine {
 
     applyMaterials(state) {
 
+        this.registerMissingGlassSurfaces();
+
         const elements =
             document.querySelectorAll("[data-glass]");
+
+        const mobile = window.matchMedia(
+            "(max-width: 768px)"
+        ).matches;
 
         elements.forEach(element => {
 
@@ -277,8 +346,18 @@ export class PersonalizationEngine {
 
             }
 
-            const original =
+            let original =
                 this.originalMaterials.get(element);
+
+            if (
+                element.matches(".workspace-sidebar")
+            ) {
+
+                original = mobile
+                    ? "crystal"
+                    : "deep";
+
+            }
 
             element.dataset.glass =
 
@@ -294,7 +373,18 @@ export class PersonalizationEngine {
 
     }
 
-}
+
+    registerMissingGlassSurfaces() {
+
+        document.querySelectorAll(
+            ".smart-help:not([data-glass])"
+        ).forEach(element => {
+
+            element.dataset.glass = "frosted";
+
+        });
+
+    }
 
 
 /* 7. SETTINGS CENTER */
