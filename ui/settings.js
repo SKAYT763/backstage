@@ -118,12 +118,37 @@ export class PersonalizationEngine {
             new WeakMap();
 
     }
-    
+
+   
     init() {
 
         this.registerGlassSurfaces();
 
         this.apply();
+
+        const observer = new MutationObserver(() => {
+
+            const help = document.querySelector(
+                ".smart-help:not([data-glass])"
+            );
+
+            if (help) {
+
+                this.applyMaterials(
+                    this.preferences.get()
+                );
+
+            }
+
+        });
+
+        observer.observe(document.body, {
+
+            childList: true,
+
+            subtree: true
+
+        });
 
         window.matchMedia("(max-width: 768px)")
             .addEventListener("change", () => {
