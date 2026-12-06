@@ -500,6 +500,29 @@
     margin-left: 0;
     margin-right: 0;
 
+    padding-inline: max(
+        var(--workspace-padding),
+        calc(
+            (100% - var(--workspace-max-width)) / 2
+            + var(--workspace-padding)
+        )
+    );
+
+}
+
+
+/* MOBILE ALIGNMENT */
+
+@media (max-width: 768px) {
+
+    :root[data-interface="glass"] .header,
+    :root[data-interface="glass"] footer {
+
+        padding-inline:
+            var(--workspace-mobile-padding);
+
+    }
+
 }
 
 
