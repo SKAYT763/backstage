@@ -43,6 +43,7 @@
     <link rel="stylesheet" href="ui/help.css">
     <link rel="stylesheet" href="ui/credits.css">
     <link rel="stylesheet" href="ui/glass.css">
+    <link rel="stylesheet" href="ui/settings.css">
 </head>
 <body>
     <script src="intro.js"></script>
@@ -93,12 +94,36 @@
         </div>
 
     </div>
-
+    
     <div class="version">V.0.2.3 ALPHA</div>
 
+    <button
+        type="button"
+        id="settingsTrigger"
+        class="settings-trigger"
+        aria-label="Настройки BACKSTAGE"
+        aria-haspopup="dialog"
+        aria-controls="settingsDialog"
+        title="Настройки"
+    >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 2v4
+                     M12 18v4
+                     M2 12h4
+                     M18 12h4
+                     M5 5l3 3
+                     M16 16l3 3
+                     M5 19l3-3
+                     M16 8l3-3"/>
+            <circle cx="12" cy="12" r="8"/>
+        </svg>
+    </button>
+
 </header>
-    
+
 <div class="app-shell">
+
 
     <!-- 1. Основная навигация -->
 
@@ -1232,5 +1257,217 @@
 
     <script type="module" src="app.js"></script>
 
+    
+<!-- ====================================
+     BACKSTAGE SETTINGS CENTER 1.0
+     ==================================== -->
+
+<dialog
+    id="settingsDialog"
+    class="settings-dialog"
+    data-glass="frosted"
+    aria-labelledby="settingsTitle"
+>
+
+    <div class="settings-heading">
+
+        <div>
+
+            <p class="settings-eyebrow">
+                BACKSTAGE PERSONALIZATION
+            </p>
+
+            <h2 id="settingsTitle">
+                Settings
+            </h2>
+
+            <p class="settings-subtitle">
+                Your space. Your rules.
+            </p>
+
+        </div>
+
+        <button
+            type="button"
+            class="settings-close"
+            data-settings-close
+            aria-label="Закрыть настройки"
+        >
+            ×
+        </button>
+
+    </div>
+
+
+    <!-- INTERFACE -->
+
+    <section class="settings-group">
+
+        <h3>Interface Style</h3>
+
+        <label for="settingsInterface">
+            Стиль интерфейса
+        </label>
+
+        <select
+            id="settingsInterface"
+            data-preference="interface"
+        >
+
+            <option value="glass">
+                Glass Material
+            </option>
+
+            <option value="legacy">
+                Legacy
+            </option>
+
+        </select>
+
+    </section>
+
+
+    <!-- APPEARANCE -->
+
+    <section class="settings-group">
+
+        <h3>Appearance</h3>
+
+        <label for="settingsTheme">
+            Цветовая тема
+        </label>
+
+        <select
+            id="settingsTheme"
+            data-preference="theme"
+        >
+
+            <option>Signature</option>
+            <option>Deep Purple</option>
+            <option>Midnight</option>
+            <option>Pure Black</option>
+
+        </select>
+
+        <label
+            for="settingsDarkness"
+            class="settings-range-label"
+        >
+
+            Затемнение
+
+            <output
+                data-preference-output="darkness"
+            >0%</output>
+
+        </label>
+
+        <input
+            type="range"
+            id="settingsDarkness"
+            min="0"
+            max="100"
+            step="1"
+            value="0"
+            data-preference="darkness"
+        >
+
+    </section>
+
+
+    <!-- GLASS MATERIAL -->
+
+    <section
+        class="settings-group"
+        data-glass-options
+    >
+
+        <h3>Glass Material</h3>
+
+        <label for="settingsMaterial">
+            Материал интерфейса
+        </label>
+
+        <select
+            id="settingsMaterial"
+            data-preference="material"
+        >
+
+            <option>Adaptive</option>
+            <option>Crystal</option>
+            <option>Purple Glass</option>
+            <option>Frosted</option>
+            <option>Deep Glass</option>
+
+        </select>
+
+        <label
+            for="settingsBlur"
+            class="settings-range-label"
+        >
+
+            Интенсивность размытия
+
+            <output
+                data-preference-output="blur"
+            >100%</output>
+
+        </label>
+
+        <input
+            type="range"
+            id="settingsBlur"
+            min="0"
+            max="200"
+            step="1"
+            value="100"
+            data-preference="blur"
+        >
+
+        <label for="settingsPerformance">
+            Качество эффектов
+        </label>
+
+        <select
+            id="settingsPerformance"
+            data-preference="performance"
+        >
+
+            <option value="Full">
+                Full
+            </option>
+
+            <option value="Lite">
+                Lite
+            </option>
+
+        </select>
+
+    </section>
+
+
+    <!-- RESET -->
+
+    <button
+        type="button"
+        class="settings-reset"
+        data-settings-reset
+    >
+
+        Восстановить настройки по умолчанию
+
+    </button>
+
+    <p class="settings-footer">
+
+        Настройки сохраняются локально
+        в твоём браузере.
+
+    </p>
+
+</dialog>
+    
+<script type="module" src="ui/settings.js"></script>
+    
 </body>
 </html>
