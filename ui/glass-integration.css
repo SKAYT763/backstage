@@ -502,3 +502,60 @@
     margin-right: 0;
 
 }
+
+
+/* ========================================
+   13. GLASS SCROLLBAR SYSTEM 1.0
+   ======================================== */
+
+:root[data-interface="glass"],
+:root[data-interface="glass"] * {
+
+    scrollbar-width: thin;
+
+    scrollbar-color:
+        rgba(167,139,250,.40)
+        transparent;
+
+}
+
+:root[data-interface="glass"]::-webkit-scrollbar,
+:root[data-interface="glass"] *::-webkit-scrollbar {
+
+    width: 6px;
+    height: 6px;
+
+}
+
+:root[data-interface="glass"]::-webkit-scrollbar-track,
+:root[data-interface="glass"] *::-webkit-scrollbar-track {
+
+    background: transparent;
+
+    margin-block: 16px;
+
+}
+
+:root[data-interface="glass"]::-webkit-scrollbar-thumb,
+:root[data-interface="glass"] *::-webkit-scrollbar-thumb {
+
+    background: rgba(167,139,250,.40);
+
+    border-radius: 999px;
+
+}
+
+:root[data-interface="glass"]::-webkit-scrollbar-thumb:hover,
+:root[data-interface="glass"] *::-webkit-scrollbar-thumb:hover {
+
+    background: rgba(167,139,250,.70);
+
+}
+
+:root[data-interface="glass"] .settings-dialog {
+
+    scrollbar-gutter: stable;
+
+    background-clip: padding-box;
+
+}
