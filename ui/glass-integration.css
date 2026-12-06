@@ -484,3 +484,21 @@
     backdrop-filter: none;
 
 }
+
+
+/* ========================================
+   12. FULL WIDTH HEADER & FOOTER
+   ======================================== */
+
+:root[data-interface="glass"] .header,
+:root[data-interface="glass"] footer {
+
+    width: 100%;
+    max-width: none;
+
+    box-sizing: border-box;
+
+    margin-left: 0;
+    margin-right: 0;
+
+}
