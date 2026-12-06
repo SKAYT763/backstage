@@ -1,5 +1,6 @@
 import { CreditsUI } from "./ui/credits.js";
 
+
 /* =====================================
    BACKSTAGE by SKAYT
    v0.2.3 ALPHA
@@ -7,13 +8,23 @@ import { CreditsUI } from "./ui/credits.js";
    ===================================== */
 
 import { AudioCore } from "./engine/core.js";
+import { AudioInspector } from "./engine/inspector.js";
 import { NavigationEngine } from "./ui/navigation.js";
 import { LiquidUI } from "./ui/liquid.js";
 import { DesktopUI } from "./ui/desktop.js";
 import { HomeUI } from "./ui/home.js";
 import { SmartHelp } from "./ui/help.js";
 
+
+/* =====================================
+   AUDIO ENGINES
+   ===================================== */
+
 const audioCore = new AudioCore();
+
+const audioInspector = new AudioInspector();
+
+console.log("BACKSTAGE Audio Inspector 1.0: Ready");
 
 /* 1. Получаем HTML-элементы */
 
@@ -25,32 +36,81 @@ const audioStats = document.getElementById("audioStats");
 const waveform = document.getElementById("waveform");
 
 
-/* 2. Настройки приложения */
+/* =====================================
+   2. Настройки и состояние приложения
+   ===================================== */
 
 const allowedFormats = ["wav", "mp3", "flac"];
 
+
+/* Audio Playback State */
+
 let currentAudioURL = null;
+
+
+/* Analysis Request Protection */
+
 let analysisRequestId = 0;
 
 
-/* 3. Очистка предыдущего файла */
+/* Audio Inspector State */
+
+let currentInspectorResult = null;
+
+let inspectorStatus = "idle";
+
+
+/* =====================================
+   3. Очистка предыдущего файла
+   ===================================== */
 
 function resetAudio() {
 
+    /* Инвалидация предыдущих запросов */
+
     analysisRequestId++;
+
+
+    /* Очистка Audio Core */
+
     audioCore.clear();
+
+
+    /* Очистка Audio Inspector */
+
+    currentInspectorResult = null;
+
+    inspectorStatus = "idle";
+
+
+    /* Очистка аудиоплеера */
+
     audioPlayer.pause();
+
     audioPlayer.removeAttribute("src");
+
     audioPlayer.load();
 
+
+    /* Освобождение объектной ссылки */
+
     if (currentAudioURL !== null) {
+
         URL.revokeObjectURL(currentAudioURL);
+
         currentAudioURL = null;
+
     }
 
+
+    /* Очистка интерфейса */
+
     audioResults.hidden = true;
+
     audioStats.textContent = "";
+
     fileName.textContent = "";
+
 }
 
 
