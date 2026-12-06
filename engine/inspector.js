@@ -7,6 +7,7 @@
 
 export class AudioInspector {
 
+    
     /* =====================================
        1. Основной метод анализа
        ===================================== */
@@ -39,23 +40,39 @@ export class AudioInspector {
 
         result.format = this.detectFormat(header);
 
-       if (result.format === "WAV") {
 
-    await this.parseWAV(file, result);
+        /* Маршрутизация форматов */
 
-}
+        switch (result.format) {
 
-       if (result.format === "FLAC") {
+            case "WAV":
 
-    await this.parseFLAC(file, result);
+                await this.parseWAV(file, result);
 
-}
+                break;
 
-        if (result.format === "UNKNOWN") {
 
-            result.warnings.push(
-                "UNRECOGNIZED_FORMAT"
-            );
+            case "FLAC":
+
+                await this.parseFLAC(file, result);
+
+                break;
+
+
+            case "MP3_CANDIDATE":
+
+                await this.parseMP3(file, result);
+
+                break;
+
+
+            default:
+
+                result.warnings.push(
+                    "UNRECOGNIZED_FORMAT"
+                );
+
+                break;
 
         }
 
@@ -2213,6 +2230,74 @@ result.bitrateMode = resolvedStream.bitrateMode;
                     : "VBR"
 
         };
+
+    }
+
+
+    /* =====================================
+       15. MP3 Parser 1.0
+       ===================================== */
+
+    async parseMP3(file, result) {
+
+        /* Определяем границу ID3v2 */
+
+        const audioOffset =
+            await this.readID3v2(file, result);
+
+        if (audioOffset === null) {
+
+            result.format = "UNKNOWN";
+
+            return result;
+
+        }
+
+
+        /* Подтверждаем MPEG-поток */
+
+        const frame = await this.findMPEGFrame(
+            file,
+            audioOffset
+        );
+
+        if (frame === null) {
+
+            result.format = "UNKNOWN";
+
+            result.warnings.push(
+                "MPEG_FRAME_NOT_FOUND"
+            );
+
+            return result;
+
+        }
+
+
+        /* Читаем специальные заголовки */
+
+        const vbr = await this.readVBRHeader(
+            file,
+            frame
+        );
+
+
+        /* Анализируем аудиопоток */
+
+        const stream = await this.scanMPEGStream(
+            file,
+            frame
+        );
+
+
+        /* Формируем итоговые характеристики */
+
+        return this.resolveMP3Metadata(
+            frame,
+            vbr,
+            stream,
+            result
+        );
 
     }
 
