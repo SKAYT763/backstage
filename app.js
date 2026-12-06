@@ -125,6 +125,89 @@ function formatDuration(seconds) {
 }
 
 
+/* =====================================
+   4.1. Audio Inspector Pipeline
+   ===================================== */
+
+async function runAudioInspector(
+    file,
+    requestId,
+    inspectorInfo
+) {
+
+    if (requestId !== analysisRequestId) {
+        return;
+    }
+
+    inspectorStatus = "analyzing";
+
+    currentInspectorResult = null;
+
+    const startTime = performance.now();
+
+    inspectorInfo.textContent =
+        "Audio Inspector: анализ...";
+
+    try {
+
+        const result =
+            await audioInspector.inspect(file);
+
+        /* Проверяем актуальность запроса */
+
+        if (requestId !== analysisRequestId) {
+            return;
+        }
+
+        /* Сохраняем результат */
+
+        currentInspectorResult = result;
+
+        inspectorStatus = "ready";
+
+        const elapsed =
+            performance.now() - startTime;
+
+        inspectorInfo.textContent =
+            result.warnings.length > 0
+                ? "Audio Inspector: Ready (warnings)"
+                : "Audio Inspector: Ready";
+
+        console.log(
+            "BACKSTAGE Audio Inspector",
+            {
+                ...result,
+
+                analysisTimeMs:
+                    Number(elapsed.toFixed(2))
+            }
+        );
+
+    } catch (error) {
+
+        /* Игнорируем устаревшие ошибки */
+
+        if (requestId !== analysisRequestId) {
+            return;
+        }
+
+        currentInspectorResult = null;
+
+        inspectorStatus = "error";
+
+        inspectorInfo.textContent =
+            "Audio Inspector: ошибка анализа";
+
+        console.error(
+            "BACKSTAGE Audio Inspector Error:",
+            error
+        );
+
+    }
+
+}
+
+
 /* 5. Обработка выбранного файла */
 
 audioInput.addEventListener("change", async function () {
@@ -155,6 +238,7 @@ audioInput.addEventListener("change", async function () {
         return;
     }
 
+   
     // Очищаем предыдущий трек
 
     resetAudio();
@@ -200,7 +284,25 @@ audioInput.addEventListener("change", async function () {
     engineInfo.textContent =
         "Audio Engine: декодирование...";
 
+    
     audioStats.appendChild(engineInfo);
+
+
+    /* Запускаем Audio Inspector */
+
+    const inspectorInfo =
+        document.createElement("div");
+
+    audioStats.appendChild(inspectorInfo);
+
+    void runAudioInspector(
+        file,
+        requestId,
+        inspectorInfo
+    );
+
+   
+    /* Запускаем Audio Core */
 
     try {
 
