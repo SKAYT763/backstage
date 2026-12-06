@@ -52,6 +52,11 @@ let currentAudioFile = null;
 let currentAudioDuration = null;
 
 
+/* Audio Playback Status */
+
+let playbackStatus = "idle";
+
+
 /* Analysis Request Protection */
 
 let analysisRequestId = 0;
@@ -92,6 +97,8 @@ function resetAudio() {
 currentAudioFile = null;
 
 currentAudioDuration = null;
+
+   playbackStatus = "idle";
    
 
     /* Очистка аудиоплеера */
@@ -277,6 +284,39 @@ function updateAudioSummary() {
 }
 
 
+/* =====================================
+   4.3. Audio Playback Status
+   ===================================== */
+
+function updatePlaybackStatus() {
+
+    const playbackInfo =
+        audioStats.querySelector(
+            "[data-audio-playback]"
+        );
+
+    if (playbackInfo === null) {
+        return;
+    }
+
+    const messages = {
+
+        idle: "Audio Playback: Idle",
+
+        loading: "Audio Playback: загрузка...",
+
+        ready: "Audio Playback: Ready",
+
+        error: "Audio Playback: ошибка воспроизведения"
+
+    };
+
+    playbackInfo.textContent =
+        messages[playbackStatus];
+
+}
+
+
 /* 5. Обработка выбранного файла */
 
 audioInput.addEventListener("change", async function () {
@@ -316,6 +356,8 @@ audioInput.addEventListener("change", async function () {
 
 currentAudioFile = file;
 
+   playbackStatus = "loading";
+
     // Создаём локальную ссылку на аудиофайл
 
     currentAudioURL = URL.createObjectURL(file);
@@ -350,6 +392,21 @@ currentAudioFile = file;
     audioStats.appendChild(summaryInfo);
 
     updateAudioSummary();
+
+   
+/* Создаём статус аудиоплеера */
+
+const playbackInfo =
+    document.createElement("div");
+
+playbackInfo.setAttribute(
+    "data-audio-playback",
+    ""
+);
+
+audioStats.appendChild(playbackInfo);
+
+updatePlaybackStatus();
 
    
     // Позволяем повторно выбрать тот же файл
@@ -469,17 +526,86 @@ audioPlayer.addEventListener(
 );
 
 
-/* 7. Обработка ошибок воспроизведения */
+/* Готовность аудиоплеера */
 
-audioPlayer.addEventListener("error", function () {
+audioPlayer.addEventListener(
+    "canplay",
+    function () {
 
-    if (currentAudioURL !== null) {
+        if (
+            currentAudioFile === null ||
+            currentAudioURL === null
+        ) {
+            return;
+        }
 
-        resetAudio();
+        if (
+            audioPlayer.currentSrc !== currentAudioURL
+        ) {
+            return;
+        }
 
-        alert("Не удалось открыть аудиофайл. Возможно, файл повреждён или его кодек не поддерживается браузером.");
+        if (
+            audioPlayer.error !== null ||
+            audioPlayer.readyState < 3
+        ) {
+            return;
+        }
+
+        playbackStatus = "ready";
+
+        updatePlaybackStatus();
+
     }
-});
+);
+
+
+/* =====================================
+   7. Обработка ошибок воспроизведения
+   ===================================== */
+
+audioPlayer.addEventListener(
+    "error",
+    function () {
+
+        if (
+            currentAudioFile === null ||
+            currentAudioURL === null
+        ) {
+            return;
+        }
+
+        if (
+            audioPlayer.currentSrc !== currentAudioURL
+        ) {
+            return;
+        }
+
+        const mediaError = audioPlayer.error;
+
+        if (mediaError === null) {
+            return;
+        }
+
+        playbackStatus = "error";
+
+        updatePlaybackStatus();
+
+        console.warn(
+            "BACKSTAGE Audio Playback Error",
+            {
+
+                fileName: currentAudioFile.name,
+
+                code: mediaError.code,
+
+                message: mediaError.message
+
+            }
+        );
+
+    }
+);
 
 
 /* 8. Анимация фирменного логотипа */
