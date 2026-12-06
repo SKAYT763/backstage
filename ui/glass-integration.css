@@ -357,42 +357,46 @@
 .settings-group input[type="range"] {
 
     appearance: none;
-
     -webkit-appearance: none;
+
+    width: 100%;
+    min-height: 28px;
 
     background: transparent;
 
     margin: 0;
-
     padding: 0;
+
+    cursor: pointer;
 
 }
 
 :root[data-interface="glass"]
-.settings-group input[type="range"]
-::-webkit-slider-runnable-track {
+.settings-group input[type="range"]::-webkit-slider-runnable-track {
 
-    height: 5px;
+    height: 6px;
 
     border-radius: 999px;
 
-    background: rgba(167,139,250,.18);
+    background: rgba(167,139,250,.20);
+
+    box-shadow:
+        inset 0 1px 3px rgba(0,0,0,.25);
 
 }
 
 :root[data-interface="glass"]
-.settings-group input[type="range"]
-::-webkit-slider-thumb {
+.settings-group input[type="range"]::-webkit-slider-thumb {
 
     appearance: none;
-
     -webkit-appearance: none;
 
-    width: 19px;
+    width: 18px;
+    height: 18px;
 
-    height: 19px;
+    box-sizing: border-box;
 
-    margin-top: -7px;
+    margin-top: -6px;
 
     border-radius: 50%;
 
@@ -401,34 +405,29 @@
     background: var(--accent);
 
     box-shadow:
-
-        inset 0 2px 3px
-            rgba(255,255,255,.25),
-
-        0 0 12px
-            rgba(167,139,250,.35);
+        inset 0 2px 3px rgba(255,255,255,.25),
+        0 0 12px rgba(167,139,250,.35);
 
 }
 
 :root[data-interface="glass"]
-.settings-group input[type="range"]
-::-moz-range-track {
+.settings-group input[type="range"]::-moz-range-track {
 
-    height: 5px;
+    height: 6px;
 
     border-radius: 999px;
 
-    background: rgba(167,139,250,.18);
+    background: rgba(167,139,250,.20);
 
 }
 
 :root[data-interface="glass"]
-.settings-group input[type="range"]
-::-moz-range-thumb {
+.settings-group input[type="range"]::-moz-range-thumb {
 
-    width: 19px;
+    width: 18px;
+    height: 18px;
 
-    height: 19px;
+    box-sizing: border-box;
 
     border-radius: 50%;
 
@@ -557,5 +556,60 @@
     scrollbar-gutter: stable;
 
     background-clip: padding-box;
+
+}
+
+
+/* ========================================
+   14. GLASS SELECT FOCUS
+   ======================================== */
+
+:root[data-interface="glass"]
+.settings-dialog select:focus {
+
+    outline: none;
+
+    border-color: var(--accent);
+
+    box-shadow:
+        inset 0 0 0 1px rgba(167,139,250,.35),
+        inset 0 0 14px rgba(167,139,250,.08);
+
+}
+
+:root[data-interface="glass"]
+.settings-dialog select:focus-visible {
+
+    outline: 2px solid var(--accent);
+
+    outline-offset: -3px;
+
+}
+
+
+/* ========================================
+   15. GLASS INFORMATION OVERLAY
+   ======================================== */
+
+:root[data-interface="glass"]
+.home-card:has(.home-card-info:not([hidden]))
+.home-card-main {
+
+    visibility: hidden;
+
+    pointer-events: none;
+
+}
+
+:root[data-interface="glass"]
+.home-card-info {
+
+    scrollbar-width: thin;
+
+    scrollbar-color:
+        rgba(167,139,250,.40)
+        transparent;
+
+    scrollbar-gutter: stable;
 
 }
