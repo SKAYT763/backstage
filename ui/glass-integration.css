@@ -1,0 +1,486 @@
+
+/* ========================================
+   BACKSTAGE by SKAYT
+   Global Glass Integration 1.0
+   ======================================== */
+
+
+/* ========================================
+   1. AMBIENT ENVIRONMENT
+   ======================================== */
+
+:root[data-interface="glass"] {
+
+    --home-accent: var(--accent);
+    --home-text: var(--text);
+    --home-muted: var(--glass-muted);
+
+    --help-accent: var(--accent);
+    --help-text: var(--text);
+    --help-muted: var(--glass-muted);
+
+    --liquid-accent: var(--accent);
+
+    --ambient-opacity:
+        calc(.16 * (1 - var(--glass-darkness)));
+
+}
+
+:root[data-interface="glass"] body {
+
+    background-color: var(--background);
+
+    background-image:
+
+        radial-gradient(
+            ellipse at 85% 5%,
+            rgba(108, 64, 181, var(--ambient-opacity)),
+            transparent 50%
+        ),
+
+        radial-gradient(
+            ellipse at 10% 65%,
+            rgba(108, 64, 181, var(--ambient-opacity)),
+            transparent 45%
+        );
+
+}
+
+
+/* ========================================
+   2. MATERIAL LIGHTING
+   ======================================== */
+
+:root[data-interface="glass"]
+[data-glass="crystal"] {
+
+    --material-highlight: .16;
+
+}
+
+:root[data-interface="glass"]
+[data-glass="purple"] {
+
+    --material-highlight: .13;
+
+}
+
+:root[data-interface="glass"]
+[data-glass="frosted"] {
+
+    --material-highlight: .08;
+
+}
+
+:root[data-interface="glass"]
+[data-glass="deep"] {
+
+    --material-highlight: .045;
+
+}
+
+
+/* ========================================
+   3. GLOBAL GLASS SURFACE
+   ======================================== */
+
+:root[data-interface="glass"] [data-glass] {
+
+    background:
+
+        linear-gradient(
+            rgba(0,0,0,var(--glass-darkness)),
+            rgba(0,0,0,var(--glass-darkness))
+        ),
+
+        linear-gradient(
+            145deg,
+            rgba(
+                198, 172, 255,
+                var(--material-highlight, .08)
+            ),
+            transparent 70%
+        ),
+
+        var(--material-fallback);
+
+    border-color: var(--material-border);
+
+    box-shadow:
+
+        inset 0 1px 2px
+            rgba(230,212,255,.18),
+
+        inset 0 -1px 1px
+            rgba(167,139,250,.06),
+
+        0 8px 24px
+            rgba(0,0,0,.18);
+
+}
+
+
+/* ========================================
+   4. DYNAMIC GLASS
+   ======================================== */
+
+@supports (
+    (backdrop-filter: blur(1px)) or
+    (-webkit-backdrop-filter: blur(1px))
+) {
+
+    :root[data-interface="glass"]
+    [data-glass] {
+
+        background:
+
+            linear-gradient(
+                rgba(0,0,0,var(--glass-darkness)),
+                rgba(0,0,0,var(--glass-darkness))
+            ),
+
+            linear-gradient(
+                145deg,
+                rgba(
+                    198, 172, 255,
+                    var(--material-highlight, .08)
+                ),
+                transparent 70%
+            ),
+
+            rgba(
+                var(--material-rgb),
+                var(--material-opacity)
+            );
+
+        -webkit-backdrop-filter:
+
+            blur(
+                calc(
+                    var(--material-blur) *
+                    var(--glass-blur-scale)
+                )
+            )
+
+            saturate(var(--material-saturation));
+
+        backdrop-filter:
+
+            blur(
+                calc(
+                    var(--material-blur) *
+                    var(--glass-blur-scale)
+                )
+            )
+
+            saturate(var(--material-saturation));
+
+    }
+
+}
+
+
+/* ========================================
+   5. HEADER
+   ======================================== */
+
+:root[data-interface="glass"] .header {
+
+    border-bottom-color: var(--material-border);
+
+    box-shadow:
+
+        inset 0 -1px 0
+            rgba(230,212,255,.06),
+
+        0 4px 24px
+            rgba(0,0,0,.12);
+
+}
+
+
+/* ========================================
+   6. INTERACTIVE GLASS CARDS
+   ======================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+    :root[data-interface="glass"]
+    .home-card:hover,
+
+    :root[data-interface="glass"]
+    .credits-social:hover {
+
+        border-color: var(--accent);
+
+        box-shadow:
+
+            inset 0 1px 3px
+                rgba(230,212,255,.24),
+
+            0 8px 30px
+                rgba(167,139,250,.12);
+
+    }
+
+}
+
+
+/* ========================================
+   7. PRESERVE PURPLE FOCUS
+   ======================================== */
+
+:root[data-interface="glass"]
+.credits-page.is-hovered .credits-author,
+
+:root[data-interface="glass"]
+.credits-page.is-pressing .credits-author,
+
+:root[data-interface="glass"]
+.credits-page.is-focused .credits-author {
+
+    border-color: var(--accent);
+
+    box-shadow: var(--focus-shadow);
+
+}
+
+
+/* ========================================
+   8. SETTINGS WINDOW
+   ======================================== */
+
+:root[data-interface="glass"]
+.settings-dialog {
+
+    box-sizing: border-box;
+
+    overscroll-behavior: contain;
+
+    scrollbar-width: thin;
+
+    scrollbar-color:
+        rgba(167,139,250,.35)
+        transparent;
+
+}
+
+:root[data-interface="glass"]
+.settings-dialog::backdrop {
+
+    background: rgba(0,0,0,.30);
+
+}
+
+:root[data-interface="glass"]
+.settings-dialog::-webkit-scrollbar {
+
+    width: 5px;
+
+}
+
+:root[data-interface="glass"]
+.settings-dialog::-webkit-scrollbar-track {
+
+    background: transparent;
+
+}
+
+:root[data-interface="glass"]
+.settings-dialog::-webkit-scrollbar-thumb {
+
+    background: rgba(167,139,250,.35);
+
+    border-radius: 10px;
+
+}
+
+
+/* ========================================
+   9. SETTINGS SELECT
+   ======================================== */
+
+:root[data-interface="glass"]
+.settings-group select {
+
+    appearance: none;
+
+    -webkit-appearance: none;
+
+    padding-right: 38px;
+
+    background:
+
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23CDB9FF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+
+        no-repeat right 12px center,
+
+        linear-gradient(
+            145deg,
+            rgba(198,172,255,.09),
+            rgba(0,0,0,.16)
+        );
+
+    border-color: rgba(194,161,255,.22);
+
+    box-shadow:
+
+        inset 0 1px 1px
+            rgba(255,255,255,.08);
+
+    cursor: pointer;
+
+}
+
+:root[data-interface="glass"]
+.settings-group select option {
+
+    background: var(--surface);
+
+    color: var(--text);
+
+}
+
+:root[data-interface="glass"]
+.settings-group select:hover {
+
+    border-color: var(--accent);
+
+}
+
+
+/* ========================================
+   10. GLASS SLIDERS
+   ======================================== */
+
+:root[data-interface="glass"]
+.settings-group input[type="range"] {
+
+    appearance: none;
+
+    -webkit-appearance: none;
+
+    background: transparent;
+
+    margin: 0;
+
+    padding: 0;
+
+}
+
+:root[data-interface="glass"]
+.settings-group input[type="range"]
+::-webkit-slider-runnable-track {
+
+    height: 5px;
+
+    border-radius: 999px;
+
+    background: rgba(167,139,250,.18);
+
+}
+
+:root[data-interface="glass"]
+.settings-group input[type="range"]
+::-webkit-slider-thumb {
+
+    appearance: none;
+
+    -webkit-appearance: none;
+
+    width: 19px;
+
+    height: 19px;
+
+    margin-top: -7px;
+
+    border-radius: 50%;
+
+    border: 1px solid rgba(255,255,255,.45);
+
+    background: var(--accent);
+
+    box-shadow:
+
+        inset 0 2px 3px
+            rgba(255,255,255,.25),
+
+        0 0 12px
+            rgba(167,139,250,.35);
+
+}
+
+:root[data-interface="glass"]
+.settings-group input[type="range"]
+::-moz-range-track {
+
+    height: 5px;
+
+    border-radius: 999px;
+
+    background: rgba(167,139,250,.18);
+
+}
+
+:root[data-interface="glass"]
+.settings-group input[type="range"]
+::-moz-range-thumb {
+
+    width: 19px;
+
+    height: 19px;
+
+    border-radius: 50%;
+
+    border: 1px solid rgba(255,255,255,.45);
+
+    background: var(--accent);
+
+}
+
+
+/* ========================================
+   11. PERFORMANCE MODE
+   ======================================== */
+
+:root[data-interface="glass"]
+[data-glass] {
+
+    background-clip: padding-box;
+
+}
+
+:root[data-interface="glass"]
+[data-glass-performance="lite"] {
+
+    --unused: 0;
+
+}
+
+:root[data-interface="glass"]
+[data-glass].smart-help {
+
+    color: var(--text);
+
+}
+
+:root[data-interface="glass"][data-glass-performance="lite"]
+[data-glass],
+
+:root[data-interface="glass"][data-glass-performance="lite"]
+.smart-help {
+
+    background:
+
+        linear-gradient(
+            rgba(0,0,0,var(--glass-darkness)),
+            rgba(0,0,0,var(--glass-darkness))
+        ),
+
+        var(--material-fallback, var(--glass-surface));
+
+    -webkit-backdrop-filter: none;
+
+    backdrop-filter: none;
+
+}
