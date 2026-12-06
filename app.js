@@ -47,6 +47,10 @@ const allowedFormats = ["wav", "mp3", "flac"];
 
 let currentAudioURL = null;
 
+let currentAudioFile = null;
+
+let currentAudioDuration = null;
+
 
 /* Analysis Request Protection */
 
@@ -81,7 +85,14 @@ function resetAudio() {
     currentInspectorResult = null;
 
     inspectorStatus = "idle";
+   
 
+   /* Очистка состояния текущего файла */
+
+currentAudioFile = null;
+
+currentAudioDuration = null;
+   
 
     /* Очистка аудиоплеера */
 
@@ -165,6 +176,8 @@ async function runAudioInspector(
 
         inspectorStatus = "ready";
 
+       updateAudioSummary();
+
         const elapsed =
             performance.now() - startTime;
 
@@ -208,6 +221,62 @@ async function runAudioInspector(
 }
 
 
+/* =====================================
+   4.2. Audio Summary
+   ===================================== */
+
+function updateAudioSummary() {
+
+    if (currentAudioFile === null) {
+        return;
+    }
+
+    const summary =
+        audioStats.querySelector(
+            "[data-audio-summary]"
+        );
+
+    if (summary === null) {
+        return;
+    }
+
+    const extension = currentAudioFile.name
+        .split(".")
+        .pop()
+        .toUpperCase();
+
+    const format =
+        currentInspectorResult !== null
+            ? currentInspectorResult.format
+            : extension;
+
+    const fileSize = (
+        currentAudioFile.size / 1024 / 1024
+    ).toFixed(2);
+
+    const parts = [
+        `Формат: ${format}`,
+        `Размер: ${fileSize} МБ`
+    ];
+
+    if (
+        Number.isFinite(currentAudioDuration) &&
+        currentAudioDuration >= 0
+    ) {
+
+        parts.push(
+            `Длительность: ${
+                formatDuration(currentAudioDuration)
+            }`
+        );
+
+    }
+
+    summary.textContent = parts.join(" | ");
+
+}
+
+
 /* 5. Обработка выбранного файла */
 
 audioInput.addEventListener("change", async function () {
@@ -243,6 +312,10 @@ audioInput.addEventListener("change", async function () {
 
     resetAudio();
 
+   // Сохраняем текущий аудиофайл
+
+currentAudioFile = file;
+
     // Создаём локальную ссылку на аудиофайл
 
     currentAudioURL = URL.createObjectURL(file);
@@ -263,14 +336,22 @@ audioInput.addEventListener("change", async function () {
 
     waveform.hidden = true;
 
-    // Выводим информацию о файле
+   
+    /* Выводим информацию о файле */
 
-    const fileSize = (file.size / 1024 / 1024).toFixed(2);
+    const summaryInfo =
+        document.createElement("div");
 
-    audioStats.textContent =
-        `Формат: ${extension.toUpperCase()} | Размер: ${fileSize} МБ`;
+    summaryInfo.setAttribute(
+        "data-audio-summary",
+        ""
+    );
 
+    audioStats.appendChild(summaryInfo);
 
+    updateAudioSummary();
+
+   
     // Позволяем повторно выбрать тот же файл
 
     audioInput.value = "";
@@ -351,22 +432,41 @@ audioInput.addEventListener("change", async function () {
 });
 
 
-/* 6. Получаем длительность трека */
+/* =====================================
+   6. Получаем длительность трека
+   ===================================== */
 
-audioPlayer.addEventListener("loadedmetadata", function () {
+audioPlayer.addEventListener(
+    "loadedmetadata",
+    function () {
 
-    if (Number.isFinite(audioPlayer.duration)) {
+        if (
+            currentAudioFile === null ||
+            currentAudioURL === null
+        ) {
+            return;
+        }
 
-        const duration = formatDuration(audioPlayer.duration);
+        if (
+            audioPlayer.currentSrc !== currentAudioURL
+        ) {
+            return;
+        }
 
-        audioStats.insertBefore(
-            document.createTextNode(
-                ` | Длительность: ${duration}`
-            ),
-            audioStats.querySelector("div")
-        );
+        if (
+            !Number.isFinite(audioPlayer.duration) ||
+            audioPlayer.duration < 0
+        ) {
+            return;
+        }
+
+        currentAudioDuration =
+            audioPlayer.duration;
+
+        updateAudioSummary();
+
     }
-});
+);
 
 
 /* 7. Обработка ошибок воспроизведения */
