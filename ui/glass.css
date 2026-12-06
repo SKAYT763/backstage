@@ -1,0 +1,191 @@
+
+/* ========================================
+   BACKSTAGE by SKAYT
+   Glass Material System 1.0
+   Four Materials. One Identity.
+   ======================================== */
+
+
+/* ========================================
+   1. GLOBAL GLASS TOKENS
+   ======================================== */
+
+:root {
+
+    --glass-darkness: 0;
+    --glass-blur-scale: 1;
+
+    --glass-crystal-rgb: 25, 25, 30;
+    --glass-purple-rgb: 37, 27, 54;
+    --glass-frosted-rgb: 72, 65, 85;
+    --glass-deep-rgb: 17, 17, 22;
+
+    --glass-crystal-opacity: 0.15;
+    --glass-purple-opacity: 0.35;
+    --glass-frosted-opacity: 0.24;
+    --glass-deep-opacity: 0.72;
+
+    --glass-crystal-blur: 12px;
+    --glass-purple-blur: 22px;
+    --glass-frosted-blur: 38px;
+    --glass-deep-blur: 28px;
+
+    --glass-crystal-saturation: 180%;
+    --glass-purple-saturation: 160%;
+    --glass-frosted-saturation: 115%;
+    --glass-deep-saturation: 130%;
+
+}
+
+
+/* ========================================
+   2. CRYSTAL MATERIAL
+   ======================================== */
+
+[data-glass="crystal"] {
+
+    --material-rgb: var(--glass-crystal-rgb);
+    --material-opacity: var(--glass-crystal-opacity);
+    --material-blur: var(--glass-crystal-blur);
+    --material-saturation: var(--glass-crystal-saturation);
+
+    --material-border: rgba(230, 215, 255, 0.24);
+    --material-fallback: #25252F;
+
+}
+
+
+/* ========================================
+   3. PURPLE GLASS MATERIAL
+   ======================================== */
+
+[data-glass="purple"] {
+
+    --material-rgb: var(--glass-purple-rgb);
+    --material-opacity: var(--glass-purple-opacity);
+    --material-blur: var(--glass-purple-blur);
+    --material-saturation: var(--glass-purple-saturation);
+
+    --material-border: rgba(230, 215, 255, 0.18);
+    --material-fallback: #30263F;
+
+}
+
+
+/* ========================================
+   4. FROSTED MATERIAL
+   ======================================== */
+
+[data-glass="frosted"] {
+
+    --material-rgb: var(--glass-frosted-rgb);
+    --material-opacity: var(--glass-frosted-opacity);
+    --material-blur: var(--glass-frosted-blur);
+    --material-saturation: var(--glass-frosted-saturation);
+
+    --material-border: rgba(230, 215, 255, 0.12);
+    --material-fallback: #393344;
+
+}
+
+
+/* ========================================
+   5. DEEP GLASS MATERIAL
+   ======================================== */
+
+[data-glass="deep"] {
+
+    --material-rgb: var(--glass-deep-rgb);
+    --material-opacity: var(--glass-deep-opacity);
+    --material-blur: var(--glass-deep-blur);
+    --material-saturation: var(--glass-deep-saturation);
+
+    --material-border: rgba(230, 215, 255, 0.09);
+    --material-fallback: #18181E;
+
+}
+
+
+/* ========================================
+   6. SHARED GLASS SURFACE
+   ======================================== */
+
+[data-glass] {
+
+    background:
+        linear-gradient(
+            rgba(0, 0, 0, var(--glass-darkness)),
+            rgba(0, 0, 0, var(--glass-darkness))
+        ),
+        var(--material-fallback);
+
+    border-color: var(--material-border);
+
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.08),
+        0 8px 24px rgba(0, 0, 0, 0.18);
+
+}
+
+
+/* ========================================
+   7. DYNAMIC BACKDROP BLUR
+   ======================================== */
+
+@supports (
+    (backdrop-filter: blur(1px)) or
+    (-webkit-backdrop-filter: blur(1px))
+) {
+
+    [data-glass] {
+
+        background:
+            linear-gradient(
+                rgba(0, 0, 0, var(--glass-darkness)),
+                rgba(0, 0, 0, var(--glass-darkness))
+            ),
+            rgba(
+                var(--material-rgb),
+                var(--material-opacity)
+            );
+
+        -webkit-backdrop-filter:
+            blur(
+                calc(
+                    var(--material-blur) *
+                    var(--glass-blur-scale)
+                )
+            )
+            saturate(var(--material-saturation));
+
+        backdrop-filter:
+            blur(
+                calc(
+                    var(--material-blur) *
+                    var(--glass-blur-scale)
+                )
+            )
+            saturate(var(--material-saturation));
+
+    }
+
+}
+
+
+/* ========================================
+   8. PERFORMANCE FALLBACK
+   ======================================== */
+
+:root[data-glass-performance="lite"] [data-glass] {
+
+    background:
+        linear-gradient(
+            rgba(0, 0, 0, var(--glass-darkness)),
+            rgba(0, 0, 0, var(--glass-darkness))
+        ),
+        var(--material-fallback);
+
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+
+}
