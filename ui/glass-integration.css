@@ -615,6 +615,16 @@
    ======================================== */
 
 :root[data-interface="glass"]
+.home-card:has(.home-card-info[aria-hidden="false"])
+.home-card-main {
+
+    visibility: hidden;
+
+    pointer-events: none;
+
+}
+
+:root[data-interface="glass"]
 .home-card-info {
 
     scrollbar-width: thin;
