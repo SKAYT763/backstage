@@ -237,8 +237,8 @@ export class MiniPlayerUI {
 
         const playing = Boolean(state.playing);
 
-        this.playIcon.hidden = playing;
-        this.pauseIcon.hidden = !playing;
+        this.playIcon.toggleAttribute("hidden", playing);
+this.pauseIcon.toggleAttribute("hidden", !playing);
 
         const label = playing
             ? "Пауза"
