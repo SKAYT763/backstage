@@ -21,6 +21,7 @@ import { PlayerUI } from "./ui/player.js";
 import { WaveformUI } from "./ui/waveform.js";
 import { PlayerMorph } from "./ui/player-morph.js";
 import { MiniPlayerUI } from "./ui/mini-player.js";
+import { MiniDockIntegration } from "./ui/mini-dock.js";
 
 
 /* =====================================
@@ -807,6 +808,22 @@ desktopUI.init();
 
 console.log(
     "BACKSTAGE Desktop Studio 1.0: Ready"
+);
+
+
+/* =====================================
+   BACKSTAGE Mini Dock Integration 1.0
+   ===================================== */
+
+const miniDock = new MiniDockIntegration(
+    miniPlayerUI,
+    navigation
+);
+
+miniDock.init();
+
+console.log(
+    "BACKSTAGE Mini Dock Integration 1.0: Ready"
 );
 
 
