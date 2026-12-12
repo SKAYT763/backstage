@@ -1385,3 +1385,109 @@
     transform: none;
 
 }
+
+
+/* ========================================
+   19. Stable Mobile Dock Geometry
+   ======================================== */
+
+@media (max-width: 768px) {
+
+    /* Permanent Dock Structure */
+
+    .workspace-sidebar,
+    .workspace-sidebar.has-mini-player,
+    .workspace-sidebar:has(
+        > .mini-player-reveal:not([hidden])
+    ) {
+
+        display: flex;
+
+        flex-direction: column;
+
+        justify-content: flex-end;
+
+        align-items: stretch;
+
+        gap: 0;
+
+        height: calc(
+
+            var(--liquid-dock-height, 56px)
+
+            + 68px * var(--mini-dock-reveal, 0)
+
+        );
+
+        border-radius: calc(
+
+            var(--liquid-radius, 34px)
+
+            - 10px * var(--mini-dock-reveal, 0)
+
+        );
+
+        transition: none;
+
+    }
+
+
+    /* Independent Navigation Geometry */
+
+    .workspace-sidebar > .workspace-nav {
+
+        position: relative;
+
+        flex: 0 0 var(--liquid-button-height, 46px);
+
+        height: var(--liquid-button-height, 46px);
+
+        width: 100%;
+
+        min-width: 0;
+
+        margin: 0;
+
+    }
+
+
+    /* Independent Player Geometry */
+
+    .workspace-sidebar > .mini-player-reveal {
+
+        position: relative;
+
+        flex-shrink: 0;
+
+        height: calc(
+
+            68px * var(--mini-reveal)
+
+        );
+
+        width: 100%;
+
+        min-height: 0;
+
+        overflow: visible;
+
+    }
+
+    .workspace-sidebar .mini-player {
+
+        transform-origin: center bottom;
+
+        opacity: calc(
+
+            var(--mini-reveal)
+
+            * var(--mini-reveal)
+
+            * var(--mini-reveal)
+
+        );
+
+    }
+
+}
+
