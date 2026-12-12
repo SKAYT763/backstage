@@ -1,0 +1,229 @@
+
+/* ========================================
+   BACKSTAGE by SKAYT
+   Audio Inspector UI 1.0
+   Adaptive Edition
+   ======================================== */
+
+/* 1. INSPECTOR SURFACE */
+
+.inspector-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    padding: var(--card-padding, 24px);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius, 28px);
+    background: var(--surface);
+    color: var(--text);
+    box-sizing: border-box;
+}
+
+/* 2. HEADER */
+
+.inspector-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.inspector-header h3 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.inspector-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(167,139,250,.12);
+    color: var(--accent);
+}
+
+.inspector-icon svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+}
+
+/* 3. INSPECTOR STATES */
+
+.inspector-message {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+.inspector-panel[data-state="error"]
+.inspector-message {
+    color: #F0A5A5;
+}
+
+.inspector-panel[data-state="analyzing"]
+.inspector-message {
+    color: var(--accent);
+}
+
+/* 4. SIGNATURE GRID */
+
+.inspector-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.inspector-metric {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 100px;
+    padding: 16px;
+    box-sizing: border-box;
+    border: 1px solid var(--border);
+    border-radius: var(--inner-radius, 20px);
+    background: var(--surface);
+}
+
+:root[data-interface="glass"]
+.inspector-metric {
+    background: linear-gradient(
+        145deg,
+        rgba(167,139,250,.08),
+        rgba(0,0,0,.14)
+    );
+    border-color: rgba(167,139,250,.16);
+    box-shadow: inset 0 1px 1px
+        rgba(255,255,255,.05);
+}
+
+.inspector-label {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.inspector-metric strong {
+    font-size: clamp(18px, 2vw, 25px);
+    font-weight: 600;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+/* 5. EXPANDED DETAILS */
+
+.inspector-details {
+    margin-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.inspector-details summary {
+    padding: 16px 0;
+    color: var(--accent);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.inspector-details-list {
+    margin: 0;
+}
+
+.inspector-details-list > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+.inspector-details-list dt {
+    color: var(--muted);
+}
+
+.inspector-details-list dd {
+    margin: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.inspector-privacy {
+    margin: 16px 0 0;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+/* 6. MOBILE COMPACT */
+
+@media (max-width: 768px) {
+
+    .inspector-panel {
+        padding: var(--card-mobile-padding, 16px);
+        gap: 12px;
+    }
+
+    .inspector-header h3 {
+        font-size: 18px;
+    }
+
+    .inspector-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .inspector-metric,
+    :root[data-interface="glass"]
+    .inspector-metric {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 48px;
+        padding: 8px 0;
+        border: 0;
+        border-bottom: 1px solid var(--border);
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .inspector-metric strong {
+        font-size: 15px;
+        text-align: right;
+    }
+
+    .inspector-label {
+        font-size: 12px;
+    }
+
+    .inspector-details {
+        margin-top: 8px;
+        border-top: 0;
+    }
+
+}
+
+/* 7. ACCESSIBILITY */
+
+.inspector-details summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
