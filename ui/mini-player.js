@@ -464,17 +464,33 @@ this.pauseIcon.toggleAttribute("hidden", !playing);
 
     setRevealProgress(value) {
 
-        this.revealProgress = this.clamp(value);
+    this.revealProgress = this.clamp(value);
 
-        this.reveal.style.setProperty(
+    this.reveal.style.setProperty(
 
-            "--mini-reveal",
+        "--mini-reveal",
+
+        String(this.revealProgress)
+
+    );
+
+    const sidebar = this.reveal.closest(
+        ".workspace-sidebar"
+    );
+
+    if (sidebar) {
+
+        sidebar.style.setProperty(
+
+            "--mini-dock-reveal",
 
             String(this.revealProgress)
 
         );
 
     }
+
+}
 
     finishReveal() {
 
