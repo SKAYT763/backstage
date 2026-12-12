@@ -912,3 +912,82 @@
 
 }
 
+
+/* ========================================
+   15. Orbital Icon Transition Fix
+   ======================================== */
+
+@media (min-width: 769px) {
+
+    .mini-player-orb .mini-orb-core {
+        position: relative;
+        isolation: isolate;
+        z-index: 2;
+    }
+
+    .mini-player-orb .mini-music-icon,
+    .mini-player-orb .mini-playback-icons {
+        position: absolute;
+        pointer-events: none;
+
+        transition:
+            opacity 250ms ease,
+            transform 250ms ease;
+    }
+
+    .mini-player-orb .mini-music-icon {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    .mini-player-orb .mini-playback-icons {
+        opacity: 0;
+        transform: scale(.72);
+    }
+
+    .mini-player-orb:not(:disabled):hover
+    .mini-music-icon,
+
+    .mini-player-orb:not(:disabled):focus-visible
+    .mini-music-icon {
+        opacity: 0;
+        transform: scale(.72);
+    }
+
+    .mini-player-orb:not(:disabled):hover
+    .mini-playback-icons,
+
+    .mini-player-orb:not(:disabled):focus-visible
+    .mini-playback-icons {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    .mini-player-orb:not(:disabled):hover
+    .mini-orb-core,
+
+    .mini-player-orb:not(:disabled):focus-visible
+    .mini-orb-core {
+        background: var(--mini-accent);
+        color: #111116;
+    }
+
+}
+
+:root[data-performance="lite"] .mini-player-orb
+.mini-music-icon,
+
+:root[data-performance="lite"] .mini-player-orb
+.mini-playback-icons {
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .mini-player-orb .mini-music-icon,
+    .mini-player-orb .mini-playback-icons {
+        transition: none;
+    }
+
+}
+
