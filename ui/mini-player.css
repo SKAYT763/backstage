@@ -1214,3 +1214,174 @@
     }
 
 }
+
+
+/* ========================================
+   18. Liquid Motion Refinement
+   ======================================== */
+
+
+/* Independent Content Opacity */
+
+.mini-player-reveal {
+
+    opacity: 1;
+
+}
+
+
+/* Desktop Pure Orbit Motion */
+
+@media (min-width: 769px) {
+
+    .desktop-mini-player-host {
+
+        justify-content: flex-start;
+
+    }
+
+    .desktop-mini-player-host
+    .mini-player-reveal {
+
+        width: 100%;
+
+        height: var(--mini-orb-size);
+
+        overflow: visible;
+
+    }
+
+    .desktop-mini-player-host
+    .mini-player {
+
+        opacity: var(--mini-reveal);
+
+        transform: scale(
+            calc(.72 + .28 * var(--mini-reveal))
+        );
+
+        transform-origin:
+            calc(var(--mini-orb-size) / 2)
+            center;
+
+        border-radius: calc(
+
+            var(--mini-orb-size) / 2
+            - 6px * var(--mini-expand)
+
+        );
+
+    }
+
+    .desktop-mini-player-host
+    .mini-player-orb {
+
+        flex: 0 0 var(--mini-orb-size);
+
+    }
+
+}
+
+
+/* Mobile Liquid Surface */
+
+@media (max-width: 768px) {
+
+    .workspace-sidebar {
+
+        --mini-dock-reveal: 0;
+
+    }
+
+    .workspace-sidebar:has(
+        > .mini-player-reveal:not([hidden])
+    ) {
+
+        border-radius: calc(
+
+            var(--liquid-radius, 34px)
+            - 10px * var(--mini-dock-reveal)
+
+        );
+
+        gap: 0;
+
+    }
+
+    .workspace-sidebar
+    > .mini-player-reveal {
+
+        position: relative;
+
+        overflow: visible;
+
+    }
+
+    .workspace-sidebar
+    .mini-player {
+
+        position: absolute;
+
+        bottom: 0;
+        left: 0;
+        right: 0;
+
+        opacity: calc(
+
+            var(--mini-reveal)
+            * var(--mini-reveal)
+            * var(--mini-reveal)
+
+        );
+
+        transform:
+
+            translateY(
+                calc(6px * (1 - var(--mini-reveal)))
+            )
+
+            scale(
+                calc(.85 + .15 * var(--mini-reveal))
+            );
+
+        transform-origin: center bottom;
+
+    }
+
+    .workspace-sidebar
+    > .workspace-nav {
+
+        flex-shrink: 0;
+
+        width: 100%;
+
+        min-width: 0;
+
+    }
+
+}
+
+
+/* Motion Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .desktop-mini-player-host .mini-player,
+
+    .workspace-sidebar .mini-player {
+
+        transform: none;
+
+    }
+
+}
+
+:root[data-performance="lite"]
+.desktop-mini-player-host .mini-player,
+
+:root[data-performance="lite"]
+.workspace-sidebar .mini-player {
+
+    transform: none;
+
+}
