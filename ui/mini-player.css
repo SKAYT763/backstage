@@ -1,0 +1,852 @@
+
+/* ========================================
+   BACKSTAGE by SKAYT
+   Dual Ambient Player 1.0
+   ======================================== */
+
+
+/* 1. Shared Geometry */
+
+.mini-player-reveal {
+
+    --mini-reveal: 1;
+    --mini-expand: 0;
+
+    --mini-orb-size: 76px;
+    --mini-expanded-width: 210px;
+    --mini-mobile-height: 68px;
+
+    --mini-accent: var(--accent, #A78BFA);
+
+    box-sizing: border-box;
+    min-width: 0;
+
+    opacity: var(--mini-reveal);
+
+}
+
+.mini-player-reveal[hidden] {
+
+    display: none !important;
+
+}
+
+.mini-player,
+.mini-player * {
+
+    box-sizing: border-box;
+
+}
+
+.mini-player {
+
+    position: relative;
+    isolation: isolate;
+
+    display: flex;
+    align-items: center;
+
+    min-width: 0;
+
+    color: var(--text, #F5F5F5);
+
+    overflow: hidden;
+
+}
+
+.mini-player button {
+
+    font: inherit;
+    border: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+}
+
+.mini-player button:disabled {
+
+    cursor: default;
+
+}
+
+.mini-player button:focus-visible {
+
+    outline: 2px solid var(--mini-accent);
+    outline-offset: -2px;
+
+}
+
+
+/* 2. Orbital Playback Control */
+
+.mini-player-orb {
+
+    position: relative;
+
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    width: var(--mini-orb-size);
+    height: var(--mini-orb-size);
+
+    padding: 0;
+
+    border-radius: 50%;
+
+    color: var(--mini-accent);
+    background: transparent;
+
+}
+
+.mini-orb-core {
+
+    position: relative;
+
+    display: grid;
+    place-items: center;
+
+    width: 40px;
+    height: 40px;
+
+    border-radius: 50%;
+
+    background: rgba(255, 255, 255, .05);
+
+    box-shadow:
+        inset 0 0 0 1px
+        rgba(255, 255, 255, .07);
+
+    transition:
+        background 250ms ease,
+        color 250ms ease,
+        transform 180ms ease;
+
+}
+
+.mini-orb-core svg {
+
+    display: block;
+    width: 22px;
+    height: 22px;
+
+}
+
+.mini-music-icon,
+.mini-playback-icons {
+
+    position: absolute;
+
+    transition:
+        opacity 250ms ease,
+        transform 250ms ease;
+
+}
+
+.mini-music-icon {
+
+    opacity: 1;
+    transform: scale(1);
+
+}
+
+.mini-playback-icons {
+
+    display: grid;
+    place-items: center;
+
+    opacity: 0;
+    transform: scale(.72);
+
+}
+
+.mini-playback-icons svg[hidden] {
+
+    display: none !important;
+
+}
+
+.mini-player-orb:active:not(:disabled)
+.mini-orb-core {
+
+    transform: scale(.92);
+
+}
+
+.mini-player-orb:disabled
+.mini-orb-core {
+
+    opacity: .45;
+
+}
+
+
+/* 3. Desktop Hover Controls */
+
+@media (min-width: 769px) {
+
+    .mini-player-orb:focus-visible:not(:disabled)
+    .mini-music-icon {
+
+        opacity: 0;
+        transform: scale(.72);
+
+    }
+
+    .mini-player-orb:focus-visible:not(:disabled)
+    .mini-playback-icons {
+
+        opacity: 1;
+        transform: scale(1);
+
+    }
+
+    .mini-player-orb:focus-visible:not(:disabled)
+    .mini-orb-core {
+
+        background: var(--mini-accent);
+        color: #111116;
+
+    }
+
+}
+
+@media (min-width: 769px) and (hover: hover) {
+
+    .mini-player-orb:hover:not(:disabled)
+    .mini-music-icon {
+
+        opacity: 0;
+        transform: scale(.72);
+
+    }
+
+    .mini-player-orb:hover:not(:disabled)
+    .mini-playback-icons {
+
+        opacity: 1;
+        transform: scale(1);
+
+    }
+
+    .mini-player-orb:hover:not(:disabled)
+    .mini-orb-core {
+
+        background: var(--mini-accent);
+        color: #111116;
+
+    }
+
+}
+
+
+/* 4. Spectrum & Ambient Glow */
+
+.mini-radial-spectrum {
+
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    pointer-events: none;
+
+}
+
+.mini-linear-spectrum {
+
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    z-index: -1;
+
+    pointer-events: none;
+
+}
+
+.mini-orb-glow {
+
+    position: absolute;
+
+    inset: 0;
+
+    border-radius: 50%;
+
+    background: radial-gradient(
+        circle,
+        rgba(167, 139, 250, .18),
+        transparent 72%
+    );
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    transition: opacity 350ms ease;
+
+}
+
+.mini-player.is-playing
+.mini-orb-glow {
+
+    opacity: 1;
+
+}
+
+
+/* 5. Shared Track Information */
+
+.mini-player-track {
+
+    display: flex;
+    align-items: center;
+
+    flex: 1;
+
+    min-width: 0;
+
+    min-height: 44px;
+
+    gap: 10px;
+
+    padding: 0;
+
+    border-radius: 10px;
+
+    background: transparent;
+    color: inherit;
+
+    text-align: left;
+
+}
+
+.mini-player-info {
+
+    display: flex;
+
+    flex: 1;
+    flex-direction: column;
+
+    gap: 4px;
+
+    min-width: 0;
+
+}
+
+.mini-player-title {
+
+    display: block;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+
+}
+
+.mini-player-time {
+
+    color: var(--muted, #92929F);
+
+    font-size: 10px;
+    line-height: 1.3;
+
+    font-variant-numeric: tabular-nums;
+
+    white-space: nowrap;
+
+}
+
+.mini-player-artwork {
+
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    width: 40px;
+    height: 40px;
+
+    border-radius: 11px;
+
+    color: var(--mini-accent);
+
+    background: rgba(255, 255, 255, .05);
+
+}
+
+.mini-player-artwork svg {
+
+    width: 26px;
+    height: 26px;
+
+}
+
+
+/* 6. Shared Progress */
+
+.mini-player-progress {
+
+    position: absolute;
+
+    height: 2px;
+
+    border-radius: 2px;
+
+    background: rgba(255, 255, 255, .09);
+
+    overflow: hidden;
+
+    pointer-events: none;
+
+}
+
+.mini-player-progress-fill {
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    background: var(--mini-accent);
+
+    border-radius: inherit;
+
+    transform: scaleX(0);
+    transform-origin: left center;
+
+}
+
+
+/* 7. Desktop Orbital Player */
+
+@media (min-width: 769px) {
+
+    .mini-player-reveal {
+
+        width: calc(
+            var(--mini-orb-size) +
+            (
+                var(--mini-expanded-width) -
+                var(--mini-orb-size)
+            ) * var(--mini-expand)
+        );
+
+        max-width: 100%;
+
+        height: calc(
+            var(--mini-orb-size) *
+            var(--mini-reveal)
+        );
+
+        overflow: hidden;
+
+    }
+
+    .mini-player {
+
+        width: 100%;
+        height: var(--mini-orb-size);
+
+        border-radius: calc(
+            38px - 18px * var(--mini-expand)
+        );
+
+        background: var(--surface, #202027);
+
+        box-shadow:
+            inset 0 0 0 1px
+            rgba(255, 255, 255, .07);
+
+        transform: scale(
+            calc(.94 + .06 * var(--mini-reveal))
+        );
+
+    }
+
+    .mini-player-artwork {
+
+        display: none;
+
+    }
+
+    .mini-player-track {
+
+        padding-right: 10px;
+        padding-bottom: 8px;
+
+        opacity: var(--mini-expand);
+
+        transform: translateX(
+            calc(-8px * (1 - var(--mini-expand)))
+        );
+
+    }
+
+    .mini-player-title {
+
+        font-size: 12px;
+
+    }
+
+    .mini-player-progress {
+
+        left: calc(var(--mini-orb-size) + 2px);
+        right: 12px;
+        bottom: 16px;
+
+        opacity: var(--mini-expand);
+
+    }
+
+    .mini-linear-spectrum {
+
+        display: none !important;
+
+    }
+
+    .mini-player-reveal[data-expanded="false"]
+    .mini-player-track {
+
+        pointer-events: none;
+
+    }
+
+}
+
+
+/* 8. Mobile Ambient Capsule */
+
+@media (max-width: 768px) {
+
+    .mini-player-reveal {
+
+        width: 100%;
+
+        height: calc(
+            var(--mini-mobile-height) *
+            var(--mini-reveal)
+        );
+
+        overflow: hidden;
+
+    }
+
+    .mini-player {
+
+        width: 100%;
+        height: 62px;
+
+        padding: 8px;
+        gap: 8px;
+
+        border-radius: 14px;
+
+        background: rgba(255, 255, 255, .025);
+
+        transform:
+            translateY(
+                calc(8px * (1 - var(--mini-reveal)))
+            )
+            scale(
+                calc(.96 + .04 * var(--mini-reveal)),
+                calc(.92 + .08 * var(--mini-reveal))
+            );
+
+    }
+
+    .mini-player-track {
+
+        order: 0;
+
+        opacity: 1;
+        transform: none;
+
+    }
+
+    .mini-player-orb {
+
+        order: 1;
+
+        width: 44px;
+        height: 44px;
+
+    }
+
+    .mini-orb-core {
+
+        width: 38px;
+        height: 38px;
+
+        background: var(--mini-accent);
+        color: #111116;
+
+        box-shadow: none;
+
+    }
+
+    .mini-orb-core svg {
+
+        width: 20px;
+        height: 20px;
+
+    }
+
+    .mini-music-icon,
+    .mini-radial-spectrum,
+    .mini-orb-glow {
+
+        display: none !important;
+
+    }
+
+    .mini-playback-icons {
+
+        opacity: 1;
+        transform: none;
+
+    }
+
+    .mini-player-progress {
+
+        left: 8px;
+        right: 8px;
+        bottom: 2px;
+
+    }
+
+}
+
+
+/* 9. Signature Liquid Glass */
+
+:root[data-interface="glass"]
+.mini-player-time {
+
+    color: var(--glass-muted, #B7ACCB);
+
+}
+
+@media (min-width: 769px) {
+
+    :root[data-interface="glass"]
+    .mini-player {
+
+        background: var(
+            --glass-background,
+            #30263F
+        );
+
+        box-shadow:
+            inset 0 0 0 1px
+            var(--glass-border, #554469);
+
+    }
+
+}
+
+@supports (
+    background: color-mix(in srgb, red, transparent)
+) {
+
+    .mini-player-artwork,
+    .mini-orb-core {
+
+        background: color-mix(
+            in srgb,
+            var(--mini-accent) 12%,
+            transparent
+        );
+
+    }
+
+    .mini-orb-glow {
+
+        background: radial-gradient(
+            circle,
+            color-mix(
+                in srgb,
+                var(--mini-accent) 20%,
+                transparent
+            ),
+            transparent 72%
+        );
+
+    }
+
+    .mini-player-progress {
+
+        background: color-mix(
+            in srgb,
+            var(--mini-accent) 16%,
+            transparent
+        );
+
+    }
+
+    @media (max-width: 768px) {
+
+        .mini-orb-core {
+
+            background: var(--mini-accent);
+
+        }
+
+    }
+
+}
+
+
+/* 10. Accessibility */
+
+.mini-player-status {
+
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    padding: 0;
+
+    overflow: hidden;
+
+    clip-path: inset(50%);
+
+    white-space: nowrap;
+
+}
+
+
+/* 11. Temporary Design Preview */
+
+.mini-player-reveal.is-preview {
+
+    position: fixed;
+
+    z-index: 1001;
+
+}
+
+@media (min-width: 769px) {
+
+    .mini-player-reveal.is-preview {
+
+        left: 24px;
+        bottom: 24px;
+
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .mini-player-reveal.is-preview {
+
+        left: 12px;
+        right: 12px;
+
+        bottom: calc(
+            105px + env(safe-area-inset-bottom, 0px)
+        );
+
+        width: auto;
+
+        padding-top: 3px;
+
+        border-radius: 20px;
+
+        background: var(--surface, #202027);
+
+    }
+
+    :root[data-interface="glass"]
+    .mini-player-reveal.is-preview {
+
+        background: var(
+            --glass-background,
+            #30263F
+        );
+
+    }
+
+}
+
+
+/* 12. Narrow Screens */
+
+@media (max-width: 360px) {
+
+    .mini-player {
+
+        gap: 4px;
+
+    }
+
+    .mini-player-track {
+
+        gap: 8px;
+
+    }
+
+    .mini-player-title {
+
+        font-size: 12px;
+
+    }
+
+}
+
+
+/* 13. Legacy / Performance / Motion */
+
+:root[data-interface="legacy"]
+.mini-orb-glow,
+
+:root[data-performance="lite"]
+.mini-orb-glow {
+
+    display: none;
+
+}
+
+:root[data-performance="lite"]
+.mini-orb-core,
+
+:root[data-performance="lite"]
+.mini-music-icon,
+
+:root[data-performance="lite"]
+.mini-playback-icons {
+
+    transition: none;
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .mini-orb-core,
+    .mini-music-icon,
+    .mini-playback-icons,
+    .mini-orb-glow {
+
+        transition: none;
+
+    }
+
+    .mini-player {
+
+        transform: none;
+
+    }
+
+}
