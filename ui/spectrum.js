@@ -24,8 +24,14 @@ export class SpectrumUI {
             this.segmentCount
         );
 
-this.attack = 18;
-this.release = 85;
+this.attack = 25;
+this.release = 100;
+
+       /* Adaptive Spectrum Dynamics */
+
+this.referencePeak = .65;
+
+this.orbitEnergy = 0;
 
         this.frameId = null;
         this.lastFrame = null;
@@ -178,11 +184,17 @@ this.release = 85;
 
     hasEnergy() {
 
-        return this.values.some(
-            value => value > .002
-        );
+    return (
 
-    }
+        this.orbitEnergy > .002 ||
+
+        this.values.some(
+            value => value > .002
+        )
+
+    );
+
+}
 
 
     /* 4. Lifecycle Synchronization */
@@ -346,70 +358,135 @@ this.release = 85;
     }
 
 
-    /* 6. Attack & Release */
+    /* 6. Adaptive Attack & Release */
 
-smooth(result, volume, delta) {
+    smooth(result, volume, delta) {
 
-    for (
-        let i = 0;
-        i < this.segmentCount;
-        i++
-    ) {
+        const peak = result
 
-        const raw = result
-
-            ? result.segments[i]
+            ? Math.max(...result.segments)
 
             : 0;
 
-        /* Dynamic Noise Gate */
+        /* Adaptive Reference Level */
 
-        const gated = Math.max(
+        if (result) {
 
-            0,
-
-            Math.min(
-                1,
-                (raw - .32) / .68
-            )
-
-        );
-
-        /* Dynamic Contrast */
-
-        const target =
-
-            Math.pow(gated, 2.2) *
-
-            Math.sqrt(volume);
-
-        const current = this.values[i];
-
-        const duration =
-
-            target > current
-
-                ? this.attack
-
-                : this.release;
-
-        const factor =
-
-            1 - Math.exp(
-                -delta / duration
+            const reference = Math.max(
+                .45,
+                peak
             );
 
-        this.values[i] =
+            const referenceDuration =
 
-            current +
+                reference > this.referencePeak
 
-            (target - current) * factor;
+                    ? 150
+
+                    : 1500;
+
+            const referenceFactor =
+
+                1 - Math.exp(
+                    -delta / referenceDuration
+                );
+
+            this.referencePeak +=
+
+                (reference - this.referencePeak) *
+
+                referenceFactor;
+
+        }
+
+        /* Global Energy Envelope */
+
+        const targetEnergy = result
+
+            ? Math.max(
+                0,
+                Math.min(
+                    1,
+                    (result.energy - .08) / .82
+                )
+            ) * Math.sqrt(volume)
+
+            : 0;
+
+        const energyDuration =
+
+            targetEnergy > this.orbitEnergy
+
+                ? 25
+
+                : 100;
+
+        this.orbitEnergy +=
+
+            (targetEnergy - this.orbitEnergy) *
+
+            (1 - Math.exp(
+                -delta / energyDuration
+            ));
+
+        /* Individual Segment Dynamics */
+
+        for (
+            let i = 0;
+            i < this.segmentCount;
+            i++
+        ) {
+
+            const raw = result
+
+                ? result.segments[i]
+
+                : 0;
+
+            const normalized = Math.max(
+
+                0,
+
+                Math.min(
+                    1,
+                    raw / this.referencePeak
+                )
+
+            );
+
+            const target =
+
+                Math.pow(normalized, 1.2) *
+
+                targetEnergy;
+
+            const current = this.values[i];
+
+            const duration =
+
+                target > current
+
+                    ? this.attack
+
+                    : this.release;
+
+            const factor =
+
+                1 - Math.exp(
+                    -delta / duration
+                );
+
+            this.values[i] =
+
+                current +
+
+                (target - current) * factor;
+
+        }
 
     }
 
-}
-
-
+   
     /* 7. Canvas Resolution */
 
     resizeCanvas() {
@@ -460,8 +537,8 @@ smooth(result, volume, delta) {
 
     }
 
-
-    /* 8. Rounded Orbital Renderer */
+    
+    /* 8. Adaptive Orbital Renderer */
 
     draw() {
 
@@ -486,7 +563,7 @@ smooth(result, volume, delta) {
 
         const innerRadius = 16 * scale;
 
-const maxLength = 9 * scale;
+        const maxLength = 9 * scale;
 
         const accent = getComputedStyle(
             this.miniPlayer.play
@@ -494,7 +571,7 @@ const maxLength = 9 * scale;
 
         ctx.strokeStyle = accent;
 
-        ctx.lineWidth = .85 * scale;
+        ctx.lineWidth = .9 * scale;
 
         ctx.lineCap = "round";
 
@@ -506,8 +583,6 @@ const maxLength = 9 * scale;
 
             const value = this.values[i];
 
-            if (value < .002) continue;
-
             const angle =
 
                 i * Math.PI * 2 /
@@ -515,28 +590,36 @@ const maxLength = 9 * scale;
 
                 Math.PI / 2;
 
-            const length =
+            const length = Math.min(
 
-    (.3 + value * 8.7) * scale;
+                maxLength,
+
+                (
+                    .9 * this.orbitEnergy +
+
+                    value * 8.1
+                ) * scale
+
+            );
+
+            if (length < .02) continue;
 
             const outerRadius =
 
-                innerRadius +
-
-                Math.min(
-                    maxLength,
-                    length
-                );
+                innerRadius + length;
 
             const cos = Math.cos(angle);
             const sin = Math.sin(angle);
 
-            ctx.globalAlpha =
+            ctx.globalAlpha = Math.min(
 
-    Math.min(
-        1,
-        value * 3
-    );
+                1,
+
+                this.orbitEnergy * .55 +
+
+                value * .65
+
+            );
 
             ctx.beginPath();
 
@@ -564,12 +647,16 @@ const maxLength = 9 * scale;
 
     }
 
-
+   
     /* 9. Reset */
 
     reset() {
 
         this.values.fill(0);
+       
+       this.referencePeak = .65;
+
+this.orbitEnergy = 0;
 
         if (this.context) {
 
