@@ -22,6 +22,7 @@ import { PlayerUI } from "./ui/player.js";
 import { WaveformUI } from "./ui/waveform.js";
 import { PlayerMorph } from "./ui/player-morph.js";
 import { MiniPlayerUI } from "./ui/mini-player.js";
+import { SpectrumUI } from "./ui/spectrum.js";
 import { MiniDockIntegration } from "./ui/mini-dock.js";
 
 
@@ -141,6 +142,7 @@ function resetAudio() {
     audioCore.clear();
 
    spectrumEngine.clear();
+   spectrumUI.update();
 
 
     /* Очистка Audio Inspector */
@@ -495,6 +497,8 @@ void runAudioInspector(
         try {
 
             if (spectrumEngine.load(buffer)) {
+
+               spectrumUI.update();
 
                 console.log(
 
@@ -870,6 +874,18 @@ const miniDock = new MiniDockIntegration(
 );
 
 miniDock.init();
+
+
+/* ========================================
+   BACKSTAGE Orbital Spectrum 1.0
+   ======================================== */
+
+const spectrumUI = new SpectrumUI(
+    spectrumEngine,
+    miniPlayer
+);
+
+spectrumUI.init();
 
 console.log(
     "BACKSTAGE Mini Dock Integration 1.0: Ready"
