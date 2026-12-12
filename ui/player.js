@@ -274,7 +274,6 @@ export class PlayerUI {
         this.volume.disabled = !available;
 
 
-       
 /* Playback Icon */
 
 this.play.querySelector(
@@ -284,6 +283,13 @@ this.play.querySelector(
 this.play.querySelector(
     '[data-player-icon="pause"]'
 ).toggleAttribute("hidden", !state.playing);
+
+this.play.setAttribute(
+    "aria-label",
+    state.playing
+        ? "Пауза"
+        : "Воспроизвести"
+);
 
 
         /* Timeline */
