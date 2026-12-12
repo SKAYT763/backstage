@@ -18,6 +18,7 @@ import { InspectorUI } from "./ui/inspector.js";
 import { PlayerEngine } from "./engine/player.js";
 import { PlayerUI } from "./ui/player.js";
 import { WaveformUI } from "./ui/waveform.js";
+import { PlayerMorph } from "./ui/player-morph.js";
 
 
 /* =====================================
@@ -52,6 +53,16 @@ const playerUI = new PlayerUI(playerEngine);
 playerUI.init();
 
 const waveformUI = new WaveformUI(playerEngine);
+
+/* BACKSTAGE Liquid Morph Engine 1.0 */
+
+const playerMorph = new PlayerMorph();
+
+playerMorph.init();
+
+console.log(
+    "BACKSTAGE Liquid Morph Engine 1.0: Ready"
+);
 
 console.log(
     "BACKSTAGE Real Waveform Engine 1.0: Ready"
