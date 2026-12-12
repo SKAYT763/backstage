@@ -179,7 +179,7 @@ this.performanceObserver.observe(
     document.documentElement,
     {
         attributes: true,
-        attributeFilter: ["data-performance"]
+        attributeFilter: ["data-glass-performance"]
     }
 );
 
@@ -674,12 +674,13 @@ this.pauseIcon.toggleAttribute("hidden", !playing);
 
             !document.hidden &&
 
-            document.documentElement.dataset.performance
+            document.documentElement.dataset.glassPerformance
                 !== "lite"
 
         );
 
     }
+
 
     stopRevealFrame() {
 
