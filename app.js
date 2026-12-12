@@ -15,6 +15,8 @@ import { DesktopUI } from "./ui/desktop.js";
 import { HomeUI } from "./ui/home.js";
 import { SmartHelp } from "./ui/help.js";
 import { InspectorUI } from "./ui/inspector.js";
+import { PlayerEngine } from "./engine/player.js";
+import { PlayerUI } from "./ui/player.js";
 
 
 /* =====================================
@@ -28,6 +30,7 @@ const inspectorUI = new InspectorUI();
 
 console.log("BACKSTAGE Audio Inspector 1.0: Ready");
 
+
 /* 1. Получаем HTML-элементы */
 
 const audioInput = document.getElementById("audioInput");
@@ -36,6 +39,20 @@ const fileName = document.getElementById("fileName");
 const audioPlayer = document.getElementById("audioPlayer");
 const audioStats = document.getElementById("audioStats");
 const waveform = document.getElementById("waveform");
+
+/* =====================================
+   BACKSTAGE LIQUID PLAYER 1.0
+   ===================================== */
+
+const playerEngine = new PlayerEngine(audioPlayer);
+
+const playerUI = new PlayerUI(playerEngine);
+
+playerUI.init();
+
+console.log(
+    "BACKSTAGE Liquid Player 1.0: Ready"
+);
 
 
 /* =====================================
@@ -111,6 +128,8 @@ currentAudioDuration = null;
     audioPlayer.removeAttribute("src");
 
     audioPlayer.load();
+
+   playerUI.reset();
 
 
     /* Освобождение объектной ссылки */
@@ -328,7 +347,6 @@ audioInput.addEventListener("change", async function () {
         return;
     }
 
-   
     // Очищаем предыдущий трек
 
     resetAudio();
@@ -347,9 +365,9 @@ currentAudioFile = file;
 
     audioPlayer.src = currentAudioURL;
 
-    // Отображаем название файла
+   /* Передаём информацию в Signature Player */
 
-    fileName.textContent = file.name;
+playerUI.setTrack(file);
 
     // Показываем блок результатов
 
