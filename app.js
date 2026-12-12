@@ -17,6 +17,7 @@ import { SmartHelp } from "./ui/help.js";
 import { InspectorUI } from "./ui/inspector.js";
 import { PlayerEngine } from "./engine/player.js";
 import { PlayerUI } from "./ui/player.js";
+import { WaveformUI } from "./ui/waveform.js";
 
 
 /* =====================================
@@ -49,6 +50,12 @@ const playerEngine = new PlayerEngine(audioPlayer);
 const playerUI = new PlayerUI(playerEngine);
 
 playerUI.init();
+
+const waveformUI = new WaveformUI(playerEngine);
+
+console.log(
+    "BACKSTAGE Real Waveform Engine 1.0: Ready"
+);
 
 console.log(
     "BACKSTAGE Liquid Player 1.0: Ready"
@@ -130,6 +137,8 @@ currentAudioDuration = null;
     audioPlayer.load();
 
    playerUI.reset();
+
+   waveformUI.clear();
 
 
     /* Освобождение объектной ссылки */
@@ -443,6 +452,24 @@ void runAudioInspector(
         ) {
             return;
         }
+
+       
+       /* BACKSTAGE Real Waveform */
+
+try {
+
+    waveformUI.load(buffer);
+
+} catch (waveformError) {
+
+    waveformUI.clear();
+
+    console.warn(
+        "BACKSTAGE Waveform Error:",
+        waveformError
+    );
+
+}
 
        engineInfo.hidden = true;
 
