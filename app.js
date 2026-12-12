@@ -16,6 +16,7 @@ import { HomeUI } from "./ui/home.js";
 import { SmartHelp } from "./ui/help.js";
 import { InspectorUI } from "./ui/inspector.js";
 import { PlayerEngine } from "./engine/player.js";
+import { GlobalPlayerController } from "./engine/global-player.js";
 import { PlayerUI } from "./ui/player.js";
 import { WaveformUI } from "./ui/waveform.js";
 import { PlayerMorph } from "./ui/player-morph.js";
@@ -47,6 +48,10 @@ const waveform = document.getElementById("waveform");
    ===================================== */
 
 const playerEngine = new PlayerEngine(audioPlayer);
+
+const globalPlayer = new GlobalPlayerController(
+    playerEngine
+);
 
 const playerUI = new PlayerUI(playerEngine);
 
@@ -148,6 +153,8 @@ currentAudioDuration = null;
     audioPlayer.load();
 
    playerUI.reset();
+
+   globalPlayer.clearTrack();
 
    waveformUI.clear();
 
@@ -388,6 +395,8 @@ currentAudioFile = file;
    /* Передаём информацию в Signature Player */
 
 playerUI.setTrack(file);
+   
+   globalPlayer.setTrack(file);
 
     // Показываем блок результатов
 
