@@ -5,6 +5,7 @@
    ======================================== */
 
 import { SpringPhysics } from "./spring.js";
+import { FlipAnimation } from "./flip.js";
 
 const STORAGE_KEY = "backstage.player.mode";
 
@@ -58,6 +59,12 @@ export class PlayerMorph {
             x => this.render(x)
         );
 
+       /* Spatial Playback Animation */
+
+this.flip = new FlipAnimation(
+    this.play
+);
+
     }
 
 
@@ -88,13 +95,15 @@ export class PlayerMorph {
 
                 if (this.motion.matches) {
 
-                    this.spring.reset();
+    this.flip.cancel();
 
-                    this.render(
-                        this.mode === "studio" ? 1 : 0
-                    );
+    this.spring.reset();
 
-                }
+    this.render(
+        this.mode === "studio" ? 1 : 0
+    );
+
+}
 
             },
             options
@@ -174,6 +183,14 @@ export class PlayerMorph {
         ) {
             return;
         }
+
+       
+       /* Capture current visual position */
+
+this.flip.capture();
+
+const playbackFocused =
+    document.activeElement === this.play;
 
         const compact = mode === "compact";
 
@@ -259,6 +276,27 @@ export class PlayerMorph {
             document.documentElement.dataset
                 .performance === "lite";
 
+       
+       /* Preserve playback keyboard focus */
+
+if (playbackFocused) {
+
+    this.play.focus({
+        preventScroll: true
+    });
+
+}
+
+
+/* Start spatial morph */
+
+this.flip.play(
+
+    animate &&
+    !this.motion.matches &&
+    !lite
+
+);
 
         /* Reduced Motion / Initial State */
 
@@ -347,6 +385,7 @@ export class PlayerMorph {
         this.setMode("studio", false);
 
         this.spring.destroy();
+       this.flip.destroy();
 
         this.toggle.hidden = true;
 
