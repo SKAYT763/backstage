@@ -183,6 +183,65 @@ this.performanceObserver.observe(
     }
 );
 
+       
+        /* Interactive Mini Timeline */
+
+        this.progressBar.setAttribute(
+            "role", "slider"
+        );
+
+        this.progressBar.addEventListener(
+            "pointerdown",
+            event => this.startSeek(event),
+            options
+        );
+
+        this.progressBar.addEventListener(
+            "pointermove",
+            event => {
+
+                if (
+                    this.progressBar.hasPointerCapture(
+                        event.pointerId
+                    )
+                ) {
+
+                    this.seekFromPointer(event);
+
+                }
+
+            },
+            options
+        );
+
+        this.progressBar.addEventListener(
+            "pointerup",
+            event => {
+
+                if (
+                    this.progressBar.hasPointerCapture(
+                        event.pointerId
+                    )
+                ) {
+
+                    this.seekFromPointer(event);
+
+                    this.progressBar.releasePointerCapture(
+                        event.pointerId
+                    );
+
+                }
+
+            },
+            options
+        );
+
+        this.progressBar.addEventListener(
+            "keydown",
+            event => this.handleSeekKey(event),
+            options
+        );
+
         this.initialized = true;
 
         this.setExpansion(0);
@@ -247,6 +306,138 @@ this.performanceObserver.observe(
             );
 
         }
+
+    }
+
+   
+    /* 3.1 Interactive Mini Timeline */
+
+    canSeek() {
+
+        const state =
+            this.controller.getState();
+
+        return Boolean(
+
+            state.available &&
+
+            state.ready &&
+
+            Number.isFinite(state.duration) &&
+
+            state.duration > 0 &&
+
+            !this.reveal.hidden &&
+
+            !this.reveal.inert &&
+
+            (
+                !this.desktop.matches ||
+                this.expansion >= 0.99
+            )
+
+        );
+
+    }
+
+    startSeek(event) {
+
+        if (
+            !this.canSeek() ||
+            !event.isPrimary ||
+            event.button !== 0
+        ) {
+
+            return;
+
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        this.progressBar.focus({
+            preventScroll: true
+        });
+
+        this.progressBar.setPointerCapture(
+            event.pointerId
+        );
+
+        this.seekFromPointer(event);
+
+    }
+
+    seekFromPointer(event) {
+
+        if (!this.canSeek()) return;
+
+        const rect =
+            this.progressBar.getBoundingClientRect();
+
+        if (rect.width <= 0) return;
+
+        const progress = this.clamp(
+
+            (event.clientX - rect.left) /
+            rect.width
+
+        );
+
+        this.controller.seekProgress(
+            progress
+        );
+
+    }
+
+    handleSeekKey(event) {
+
+        if (!this.canSeek()) return;
+
+        const state =
+            this.controller.getState();
+
+        let target = state.currentTime;
+
+        switch (event.key) {
+
+            case "ArrowRight":
+            case "ArrowUp":
+
+                target += 5;
+                break;
+
+            case "ArrowLeft":
+            case "ArrowDown":
+
+                target -= 5;
+                break;
+
+            case "Home":
+
+                target = 0;
+                break;
+
+            case "End":
+
+                target = state.duration;
+                break;
+
+            default:
+
+                return;
+
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+
+        this.controller.seekProgress(
+
+            this.clamp(
+                target / state.duration
+            )
+
+        );
 
     }
 
@@ -391,12 +582,54 @@ this.pauseIcon.toggleAttribute("hidden", !playing);
 
         );
 
+        
+        const seekEnabled = Boolean(
+
+            !collapsed &&
+
+            state.available &&
+
+            state.ready &&
+
+            Number.isFinite(state.duration) &&
+
+            state.duration > 0
+
+        );
+
+        if (
+            !seekEnabled &&
+            document.activeElement === this.progressBar
+        ) {
+
+            if (!this.play.disabled) {
+
+                this.play.focus({
+                    preventScroll: true
+                });
+
+            } else {
+
+                this.progressBar.blur();
+
+            }
+
+        }
+
+        this.progressBar.tabIndex =
+            seekEnabled ? 0 : -1;
+
+        this.progressBar.inert =
+            !seekEnabled;
+
         this.progressBar.setAttribute(
+            "aria-disabled",
+            String(!seekEnabled)
+        );
 
+        this.progressBar.setAttribute(
             "aria-hidden",
-
             String(collapsed)
-
         );
 
     }
