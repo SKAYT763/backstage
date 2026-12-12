@@ -526,6 +526,47 @@
 }
 
 
+/* HEADER SYMMETRIC ALIGNMENT */
+
+@media (min-width: 769px) {
+
+    :root[data-interface="glass"] .header {
+
+        display: grid;
+
+        grid-template-columns:
+            minmax(0, 1fr)
+            auto
+            minmax(0, 1fr);
+
+        align-items: center;
+
+    }
+
+    :root[data-interface="glass"]
+    .header .brand-wrapper {
+
+        justify-self: start;
+
+    }
+
+    :root[data-interface="glass"]
+    .header .version {
+
+        justify-self: center;
+
+    }
+
+    :root[data-interface="glass"]
+    .header .settings-trigger {
+
+        justify-self: end;
+
+    }
+
+}
+
+
 /* ========================================
    13. GLASS SCROLLBAR SYSTEM 1.0
    ======================================== */
