@@ -1,13 +1,15 @@
 
 /* ========================================
    BACKSTAGE by SKAYT
-   Player Morph Engine 1.0
+   Unified Liquid Morph Engine 2.0
    ======================================== */
 
-import { SpringPhysics } from "./spring.js";
 import { FlipAnimation } from "./flip.js";
 
 const STORAGE_KEY = "backstage.player.mode";
+
+const DURATION = 525;
+
 
 export class PlayerMorph {
 
@@ -47,6 +49,8 @@ export class PlayerMorph {
 
         this.progress = 1;
 
+        this.frame = null;
+
         this.initialized = false;
 
         this.abortController = null;
@@ -55,15 +59,20 @@ export class PlayerMorph {
             "(prefers-reduced-motion: reduce)"
         );
 
-        this.spring = new SpringPhysics(
-            x => this.render(x)
+        this.flip = new FlipAnimation(
+            this.play
         );
 
-       /* Spatial Playback Animation */
+        this.preferencesObserver =
+            new MutationObserver(() => {
 
-this.flip = new FlipAnimation(
-    this.play
-);
+                if (!this.canAnimate()) {
+
+                    this.finish();
+
+                }
+
+            });
 
     }
 
@@ -80,7 +89,9 @@ this.flip = new FlipAnimation(
             new AbortController();
 
         const options = {
+
             signal: this.abortController.signal
+
         };
 
         this.toggle.addEventListener(
@@ -93,24 +104,49 @@ this.flip = new FlipAnimation(
             "change",
             () => {
 
-                if (this.motion.matches) {
+                if (!this.canAnimate()) {
 
-    this.flip.cancel();
+                    this.finish();
 
-    this.spring.reset();
+                }
 
-    this.render(
-        this.mode === "studio" ? 1 : 0
-    );
+            },
+            options
+        );
 
-}
+        this.preferencesObserver.observe(
+
+            document.documentElement,
+
+            {
+
+                attributes: true,
+
+                attributeFilter: [
+                    "data-performance"
+                ]
+
+            }
+
+        );
+
+        document.addEventListener(
+            "visibilitychange",
+            () => {
+
+                if (document.hidden) {
+
+                    this.finish();
+
+                }
 
             },
             options
         );
 
         this.root.classList.add(
-            "is-morph-ready"
+            "is-morph-ready",
+            "is-liquid-v2"
         );
 
         this.initialized = true;
@@ -125,7 +161,25 @@ this.flip = new FlipAnimation(
     }
 
 
-    /* 3. Mode Persistence */
+    /* 3. Motion Preferences */
+
+    canAnimate() {
+
+        return (
+
+            !this.motion.matches &&
+
+            !document.hidden &&
+
+            document.documentElement.dataset
+                .performance !== "lite"
+
+        );
+
+    }
+
+
+    /* 4. Mode Persistence */
 
     restoreMode() {
 
@@ -134,7 +188,9 @@ this.flip = new FlipAnimation(
             return localStorage.getItem(
                 STORAGE_KEY
             ) === "compact"
+
                 ? "compact"
+
                 : "studio";
 
         } catch {
@@ -163,14 +219,18 @@ this.flip = new FlipAnimation(
     }
 
 
-    /* 4. Mode Controller */
+    /* 5. Mode Controller */
 
     toggleMode() {
 
         this.setMode(
+
             this.mode === "studio"
+
                 ? "compact"
+
                 : "studio"
+
         );
 
     }
@@ -184,19 +244,48 @@ this.flip = new FlipAnimation(
             return;
         }
 
-       
-       /* Capture current visual position */
+        this.stopFrame();
 
-this.flip.capture();
+        this.flip.capture();
 
-const playbackFocused =
-    document.activeElement === this.play;
+        const start = this.progress;
 
         const compact = mode === "compact";
+
+        const target = compact ? 0 : 1;
+
+        const playbackFocused =
+            document.activeElement === this.play;
+
+
+        /* Preserve Accessibility */
+
+        if (
+            compact &&
+            !playbackFocused &&
+            (
+                this.controls.contains(
+                    document.activeElement
+                ) ||
+                this.volume.contains(
+                    document.activeElement
+                )
+            )
+        ) {
+
+            this.toggle.focus({
+                preventScroll: true
+            });
+
+        }
 
         this.mode = mode;
 
         this.root.dataset.playerMode = mode;
+
+        this.root.classList.remove(
+            "is-morph-collapsed"
+        );
 
         this.toggle.setAttribute(
             "aria-expanded",
@@ -204,7 +293,9 @@ const playbackFocused =
         );
 
         const label = compact
+
             ? "Развернуть плеер"
+
             : "Свернуть плеер";
 
         this.toggle.setAttribute(
@@ -215,7 +306,7 @@ const playbackFocused =
         this.toggle.title = label;
 
 
-        /* Preserve the original playback button */
+        /* Preserve Original Playback Node */
 
         if (compact) {
 
@@ -227,30 +318,14 @@ const playbackFocused =
         } else {
 
             this.controls.insertBefore(
+
                 this.play,
+
                 this.controls.querySelector(
                     "#playerLoop"
                 )
+
             );
-
-        }
-
-
-        /* Accessibility */
-
-        if (
-            compact &&
-            (
-                this.controls.contains(
-                    document.activeElement
-                ) ||
-                this.volume.contains(
-                    document.activeElement
-                )
-            )
-        ) {
-
-            this.toggle.focus();
 
         }
 
@@ -268,70 +343,140 @@ const playbackFocused =
             String(compact)
         );
 
+        if (playbackFocused) {
+
+            this.play.focus({
+                preventScroll: true
+            });
+
+        }
+
         this.saveMode();
 
-        const target = compact ? 0 : 1;
 
-        const lite =
-            document.documentElement.dataset
-                .performance === "lite";
-
-       
-       /* Preserve playback keyboard focus */
-
-if (playbackFocused) {
-
-    this.play.focus({
-        preventScroll: true
-    });
-
-}
-
-
-/* Start spatial morph */
-
-this.flip.play(
-
-    animate &&
-    !this.motion.matches &&
-    !lite
-
-);
-
-        /* Reduced Motion / Initial State */
+        /* Immediate Mode */
 
         if (
             !animate ||
-            this.motion.matches ||
-            lite
+            !this.canAnimate()
         ) {
 
-            this.spring.reset();
-
-            this.render(target);
+            this.finish();
 
             return;
 
         }
 
 
-        /* Continue from the current visual state */
+        /* Unified Animation */
 
-        this.spring.x = this.progress;
-
-        this.spring.y = this.progress;
-
-        this.spring.setTarget(
-            target,
-            target,
-            170,
-            21
+        this.root.classList.add(
+            "is-liquid-animating"
         );
+
+        this.render(start);
+
+        this.flip.prepare();
+
+        this.flip.render(0, 0);
+
+        const startTime = performance.now();
+
+        const distance = Math.abs(
+            target - start
+        );
+
+        const duration = Math.max(
+
+            180,
+
+            DURATION * Math.sqrt(distance)
+
+        );
+
+        const tick = now => {
+
+            this.frame = null;
+
+            if (!this.canAnimate()) {
+
+                this.finish();
+
+                return;
+
+            }
+
+            const t = Math.max(
+
+                0,
+
+                Math.min(
+                    1,
+                    (now - startTime) / duration
+                )
+
+            );
+
+
+            /* Smootherstep — No Overshoot */
+
+            const eased =
+
+                t * t * t *
+
+                (t * (t * 6 - 15) + 10);
+
+
+            /* Normalized Motion Velocity */
+
+            const velocity =
+
+                16 * t * t *
+
+                (1 - t) * (1 - t);
+
+
+            /* Unified Geometry */
+
+            const value =
+
+                start +
+
+                (target - start) * eased;
+
+            this.render(value);
+
+
+            /* Spatial Liquid Motion */
+
+            this.flip.render(
+                eased,
+                velocity
+            );
+
+
+            /* Completion */
+
+            if (t >= 1) {
+
+                this.finish();
+
+                return;
+
+            }
+
+            this.frame =
+                requestAnimationFrame(tick);
+
+        };
+
+        this.frame =
+            requestAnimationFrame(tick);
 
     }
 
 
-    /* 5. Spring Rendering */
+    /* 6. Unified Rendering */
 
     render(value) {
 
@@ -345,23 +490,72 @@ this.flip.play(
         );
 
         this.root.style.setProperty(
+
             "--player-studio",
+
             this.progress.toFixed(5)
+
         );
 
-        const collapsed =
-            this.mode === "compact" &&
-            this.progress <= 0.001;
+        this.root.style.setProperty(
 
-        this.root.classList.toggle(
-            "is-morph-collapsed",
-            collapsed
+            "--player-compact",
+
+            (1 - this.progress).toFixed(5)
+
         );
 
     }
 
 
-    /* 6. Public State */
+    /* 7. Animation Completion */
+
+    stopFrame() {
+
+        if (this.frame !== null) {
+
+            cancelAnimationFrame(
+                this.frame
+            );
+
+            this.frame = null;
+
+        }
+
+    }
+
+    finish() {
+
+        this.stopFrame();
+
+        this.render(
+
+            this.mode === "studio"
+
+                ? 1
+
+                : 0
+
+        );
+
+        this.flip.finish();
+
+        this.root.classList.toggle(
+
+            "is-morph-collapsed",
+
+            this.mode === "compact"
+
+        );
+
+        this.root.classList.remove(
+            "is-liquid-animating"
+        );
+
+    }
+
+
+    /* 8. Public State */
 
     getState() {
 
@@ -369,33 +563,49 @@ this.flip.play(
 
             mode: this.mode,
 
-            progress: this.progress
+            progress: this.progress,
+
+            animating: this.frame !== null
 
         };
 
     }
 
 
-    /* 7. Cleanup */
+    /* 9. Cleanup */
 
     destroy() {
 
         this.abortController?.abort();
 
+        this.preferencesObserver.disconnect();
+
+        this.stopFrame();
+
         this.setMode("studio", false);
 
-        this.spring.destroy();
-       this.flip.destroy();
+        this.flip.destroy();
 
         this.toggle.hidden = true;
 
         this.root.classList.remove(
+
             "is-morph-ready",
-            "is-morph-collapsed"
+
+            "is-morph-collapsed",
+
+            "is-liquid-v2",
+
+            "is-liquid-animating"
+
         );
 
         this.root.style.removeProperty(
             "--player-studio"
+        );
+
+        this.root.style.removeProperty(
+            "--player-compact"
         );
 
         this.initialized = false;
