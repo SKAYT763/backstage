@@ -175,6 +175,8 @@ export class PersonalizationEngine {
 
             ".audio-lab": "purple",
 
+           ".inspector-panel": "purple",
+
             ".module-tabs": "crystal",
 
             ".module-placeholder": "deep",
