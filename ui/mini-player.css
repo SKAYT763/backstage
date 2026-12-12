@@ -1485,3 +1485,143 @@
 
 }
 
+
+/* ========================================
+   20. Interactive Mini Timeline 1.0
+   ======================================== */
+
+.mini-player .mini-player-progress {
+
+    height: 12px;
+
+    background: transparent;
+
+    overflow: visible;
+
+    pointer-events: auto;
+
+    touch-action: none;
+
+    cursor: pointer;
+
+    user-select: none;
+
+    -webkit-user-select: none;
+
+    z-index: 3;
+
+}
+
+
+/* Timeline Background */
+
+.mini-player-progress::before {
+
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    height: 2px;
+
+    border-radius: 2px;
+
+    background: rgba(255, 255, 255, .09);
+
+    pointer-events: none;
+
+}
+
+
+/* Timeline Fill */
+
+.mini-player-progress
+.mini-player-progress-fill {
+
+    position: absolute;
+
+    left: 0;
+    bottom: 0;
+
+    width: 100%;
+    height: 2px;
+
+    border-radius: 2px;
+
+    pointer-events: none;
+
+}
+
+
+/* Disabled Timeline */
+
+.mini-player-progress[aria-disabled="true"],
+
+.mini-player-reveal.is-revealing
+.mini-player-progress {
+
+    pointer-events: none;
+
+}
+
+
+/* Keyboard Focus */
+
+.mini-player-progress:focus-visible {
+
+    outline: 1px solid var(--mini-accent);
+
+    outline-offset: 1px;
+
+}
+
+
+/* Glass Material */
+
+@supports (
+    background: color-mix(in srgb, red, transparent)
+) {
+
+    .mini-player-progress::before {
+
+        background: color-mix(
+            in srgb,
+            var(--mini-accent) 16%,
+            transparent
+        );
+
+    }
+
+}
+
+
+/* Desktop Orbital Timeline */
+
+@media (min-width: 769px) {
+
+    .mini-player-reveal[data-expanded="false"]
+    .mini-player-progress {
+
+        pointer-events: none;
+
+    }
+
+}
+
+
+/* Mobile Touch Timeline */
+
+@media (max-width: 768px) {
+
+    .workspace-sidebar
+    .mini-player-progress {
+
+        height: 16px;
+
+    }
+
+}
+
