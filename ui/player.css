@@ -845,3 +845,435 @@
     }
 
 }
+
+
+/* ========================================
+   17. COMPACT PLAYER ENGINE
+   ======================================== */
+
+.signature-player.is-morph-ready {
+
+    --player-studio: 1;
+
+    --player-wave-height: 76px;
+
+    --player-compact-padding: 12px;
+
+    box-sizing: border-box;
+
+    position: relative;
+
+}
+
+
+/* Mode Switch */
+
+.signature-player .player-mode-toggle {
+
+    width: 36px;
+    height: 36px;
+
+    flex-shrink: 0;
+
+    border-radius: 12px;
+
+}
+
+.player-mode-toggle svg {
+
+    width: 20px;
+    height: 20px;
+
+    transition: transform 300ms ease;
+
+}
+
+.signature-player[data-player-mode="compact"]
+.player-mode-toggle svg {
+
+    transform: rotate(180deg);
+
+}
+
+
+/* Compact Surface */
+
+.signature-player.is-morph-ready
+[data-player-mode="compact"] {
+    /* Reserved for nested mode components */
+}
+
+.signature-player.is-morph-ready[data-player-mode="compact"] {
+
+    padding: var(--player-compact-padding);
+
+    border-radius: 20px;
+
+    background: var(--graphite-surface);
+
+    box-shadow:
+        inset 0 0 0 1px var(--border);
+
+}
+
+:root[data-interface="glass"]
+.signature-player.is-morph-ready[data-player-mode="compact"] {
+
+    background: var(--glass-background);
+
+    box-shadow:
+        inset 0 0 0 1px var(--glass-border),
+        inset 0 1px 2px rgba(255, 255, 255, .08);
+
+}
+
+
+/* Compact Track Header */
+
+.signature-player[data-player-mode="compact"]
+.player-header {
+
+    gap: 10px;
+
+}
+
+.signature-player[data-player-mode="compact"]
+.player-artwork {
+
+    width: 40px;
+    height: 40px;
+
+    border-radius: 11px;
+
+}
+
+.signature-player[data-player-mode="compact"]
+.player-artwork svg {
+
+    width: 26px;
+    height: 26px;
+
+}
+
+.signature-player[data-player-mode="compact"]
+#fileName {
+
+    font-size: 14px;
+
+}
+
+.signature-player[data-player-mode="compact"]
+#playerFileInfo {
+
+    font-size: 11px;
+
+    margin-top: 2px;
+
+}
+
+.signature-player[data-player-mode="compact"]
+#playerPlay {
+
+    width: 38px;
+    height: 38px;
+
+}
+
+.signature-player[data-player-mode="compact"]
+#playerPlay svg {
+
+    width: 20px;
+    height: 20px;
+
+}
+
+
+/* ========================================
+   18. LIQUID MORPH PHYSICS
+   ======================================== */
+
+
+/* Waveform Geometry */
+
+.signature-player.is-morph-ready #waveform {
+
+    height: calc(
+        var(--player-wave-height) *
+        var(--player-studio)
+    );
+
+    opacity: var(--player-studio);
+
+}
+
+.signature-player[data-player-mode="compact"]
+#waveform {
+
+    pointer-events: none;
+
+}
+
+
+/* Playback Controls Geometry */
+
+.signature-player.is-morph-ready
+.player-controls {
+
+    max-height: calc(
+        58px * var(--player-studio)
+    );
+
+    min-height: 0;
+
+    opacity: var(--player-studio);
+
+}
+
+.signature-player.is-morph-ready
+.player-volume {
+
+    max-height: calc(
+        44px * var(--player-studio)
+    );
+
+    min-height: 0;
+
+    opacity: var(--player-studio);
+
+}
+
+.signature-player[data-player-mode="compact"]
+.player-controls,
+
+.signature-player[data-player-mode="compact"]
+.player-volume {
+
+    overflow: hidden;
+
+    pointer-events: none;
+
+}
+
+
+/* Final Collapsed State */
+
+.signature-player.is-morph-collapsed
+.player-controls,
+
+.signature-player.is-morph-collapsed
+.player-volume,
+
+.signature-player.is-morph-collapsed
+#waveform {
+
+    display: none;
+
+}
+
+
+/* Compact Timeline */
+
+.signature-player[data-player-mode="compact"]
+#playerSeek {
+
+    position: static;
+
+    display: block;
+
+    width: 100%;
+    height: 24px;
+
+    margin: 0;
+    padding: 0;
+
+    overflow: visible;
+
+    clip-path: none;
+
+    cursor: pointer;
+
+}
+
+.signature-player[data-player-mode="compact"]
+#playerSeek::-webkit-slider-runnable-track {
+
+    height: 3px;
+
+}
+
+.signature-player[data-player-mode="compact"]
+#playerSeek::-moz-range-track {
+
+    height: 3px;
+
+}
+
+.signature-player[data-player-mode="compact"]
+#playerSeek::-webkit-slider-thumb {
+
+    width: 9px;
+    height: 9px;
+
+    margin-top: -3px;
+
+}
+
+.signature-player[data-player-mode="compact"]
+#playerSeek::-moz-range-thumb {
+
+    width: 9px;
+    height: 9px;
+
+}
+
+.signature-player[data-player-mode="compact"]
+.player-time {
+
+    font-size: 10px;
+
+    margin-top: 0;
+
+}
+
+
+/* Keyboard Focus */
+
+.signature-player[data-player-mode="compact"]
+#playerSeek:focus-visible {
+
+    outline: 2px solid var(--accent);
+
+    outline-offset: 2px;
+
+}
+
+
+/* Surface Transitions */
+
+.signature-player.is-morph-ready {
+
+    transition:
+        background 300ms ease,
+        box-shadow 300ms ease,
+        padding 300ms ease;
+
+}
+
+.signature-player.is-morph-ready
+.player-artwork {
+
+    transition:
+        width 300ms ease,
+        height 300ms ease,
+        border-radius 300ms ease;
+
+}
+
+.signature-player.is-morph-ready
+#playerPlay {
+
+    transition:
+        width 300ms ease,
+        height 300ms ease,
+        transform 180ms ease;
+
+}
+
+
+/* ========================================
+   19. MORPH RESPONSIVE LAYOUT
+   ======================================== */
+
+@media (min-width: 769px) {
+
+    .signature-player.is-morph-ready {
+
+        row-gap: calc(
+            6px + 6px * var(--player-studio)
+        );
+
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .signature-player.is-morph-ready {
+
+        --player-wave-height: 56px;
+
+        --player-compact-padding: 10px;
+
+        gap: calc(
+            6px + 4px * var(--player-studio)
+        );
+
+    }
+
+    .signature-player[data-player-mode="compact"]
+    .player-header {
+
+        gap: 8px;
+
+    }
+
+    .signature-player[data-player-mode="compact"]
+    .player-mode-toggle {
+
+        width: 32px;
+        height: 36px;
+
+    }
+
+    .signature-player[data-player-mode="compact"]
+    #fileName {
+
+        font-size: 13px;
+
+    }
+
+}
+
+
+/* ========================================
+   20. MORPH ACCESSIBILITY & PERFORMANCE
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .signature-player.is-morph-ready,
+
+    .signature-player.is-morph-ready
+    .player-artwork,
+
+    .signature-player.is-morph-ready
+    #playerPlay,
+
+    .signature-player.is-morph-ready
+    .player-mode-toggle svg {
+
+        transition: none;
+
+    }
+
+}
+
+:root[data-performance="lite"]
+.signature-player.is-morph-ready,
+
+:root[data-performance="lite"]
+.signature-player.is-morph-ready
+.player-artwork,
+
+:root[data-performance="lite"]
+.signature-player.is-morph-ready
+#playerPlay,
+
+:root[data-performance="lite"]
+.signature-player.is-morph-ready
+.player-mode-toggle svg {
+
+    transition: none;
+
+}
+
