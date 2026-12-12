@@ -45,6 +45,7 @@
     <link rel="stylesheet" href="ui/glass.css">
     <link rel="stylesheet" href="ui/settings.css">
     <link rel="stylesheet" href="ui/glass-integration.css">
+    <link rel="stylesheet" href="ui/inspector.css">
 </head>
 <body>
     <script src="intro.js"></script>
@@ -801,56 +802,163 @@
 
             </nav>
 
-            <!-- OVERVIEW -->
+           
+<!-- OVERVIEW -->
 
-            <section class="tab-panel"
-                     data-tab-panel="overview">
+<section class="tab-panel"
+         data-tab-panel="overview">
 
-                <h2>Track Overview</h2>
+    <h2>Track Overview</h2>
 
-                <div class="module-placeholder">
+    <section
+        class="inspector-panel"
+        id="audioInspectorPanel"
+        aria-labelledby="inspectorTitle"
+        data-state="idle"
+    >
 
-                    <div class="placeholder-header">
+        <div class="inspector-header">
 
-    <span class="placeholder-icon">
+            <span class="inspector-icon">
+                <svg viewBox="0 0 24 24"
+                     aria-hidden="true">
+                    <path d="M2 10v4 M6 6v12 M10 2v20 M14 5v14 M18 8v8 M22 11v2"/>
+                </svg>
+            </span>
 
-        <svg viewBox="0 0 24 24"
-             aria-hidden="true">
+            <div class="help-label">
 
-            <path d="M2 10v4 M6 6v12 M10 2v20 M14 5v14 M18 8v8 M22 11v2"/>
+                <h3 id="inspectorTitle">
+                    Audio Inspector
+                </h3>
 
-        </svg>
+                <button
+                    type="button"
+                    class="help-trigger"
+                    data-help="audio-inspector"
+                    aria-label="Справка об Audio Inspector"
+                    aria-expanded="false"
+                >?</button>
 
-    </span>
+            </div>
 
-    <span class="status">
-        IN DEVELOPMENT
-    </span>
+        </div>
 
-</div>
+        <p class="inspector-message"
+           id="inspectorMessage"
+           role="status"
+           aria-live="polite">
+            Загрузи аудиофайл, чтобы узнать его характеристики.
+        </p>
 
-                    <div class="help-label">
+        <div id="inspectorContent" hidden>
 
-                        <h3>Audio Inspector</h3>
+            <div class="inspector-grid">
 
-                        <button
-                            type="button"
-                            class="help-trigger"
-                            data-help="audio-inspector"
-                            aria-label="Справка об Audio Inspector"
-                            aria-expanded="false"
-                        >?</button>
-
-                    </div>
-
-                    <p>
-                        Характеристики аудиофайла,
-                        BPM, тональность и проверка качества.
-                    </p>
-
+                <div class="inspector-metric">
+                    <span class="inspector-label">
+                        Длительность
+                    </span>
+                    <strong data-inspector-value="duration">—</strong>
                 </div>
 
-            </section>
+                <div class="inspector-metric">
+                    <span class="inspector-label">
+                        Размер файла
+                    </span>
+                    <strong data-inspector-value="fileSize">—</strong>
+                </div>
+
+                <div class="inspector-metric">
+                    <div class="inspector-label">
+                        Sample Rate
+                        <button type="button"
+                                class="help-trigger"
+                                data-help="sample-rate">?</button>
+                    </div>
+                    <strong data-inspector-value="sampleRate">—</strong>
+                </div>
+
+                <div class="inspector-metric">
+                    <div class="inspector-label">
+                        Bit Depth
+                        <button type="button"
+                                class="help-trigger"
+                                data-help="bit-depth">?</button>
+                    </div>
+                    <strong data-inspector-value="bitDepth">—</strong>
+                </div>
+
+                <div class="inspector-metric">
+                    <div class="inspector-label">
+                        Bitrate
+                        <button type="button"
+                                class="help-trigger"
+                                data-help="bitrate">?</button>
+                    </div>
+                    <strong data-inspector-value="bitrate">—</strong>
+                </div>
+
+                <div class="inspector-metric">
+                    <div class="inspector-label">
+                        Channels
+                        <button type="button"
+                                class="help-trigger"
+                                data-help="channels">?</button>
+                    </div>
+                    <strong data-inspector-value="channels">—</strong>
+                </div>
+
+            </div>
+
+            <details class="inspector-details">
+
+                <summary>
+                    Расширенные характеристики
+                </summary>
+
+                <dl class="inspector-details-list">
+
+                    <div>
+                        <dt>Формат</dt>
+                        <dd data-inspector-value="format">—</dd>
+                    </div>
+
+                    <div>
+                        <dt>Кодек</dt>
+                        <dd data-inspector-value="codec">—</dd>
+                    </div>
+
+                    <div>
+                        <dt>Режим битрейта</dt>
+                        <dd data-inspector-value="bitrateMode">—</dd>
+                    </div>
+
+                    <div>
+                        <dt>Сжатие</dt>
+                        <dd data-inspector-value="lossless">—</dd>
+                    </div>
+
+                    <div>
+                        <dt>PCM Bitrate</dt>
+                        <dd data-inspector-value="pcmBitrate">—</dd>
+                    </div>
+
+                </dl>
+
+            </details>
+
+            <p class="inspector-privacy">
+                Анализ выполняется локально.
+                Твой файл не покидает устройство.
+            </p>
+
+        </div>
+
+    </section>
+
+</section>
+
 
             <!-- MASTERING -->
 
