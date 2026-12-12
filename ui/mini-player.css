@@ -991,3 +991,157 @@
 
 }
 
+
+/* ========================================
+   16. Adaptive Dock Integration
+   ======================================== */
+
+@media (min-width: 769px) {
+
+    .workspace-dock-host {
+
+        position: sticky;
+        top: 20px;
+
+        align-self: start;
+
+        display: flex;
+        flex-direction: column;
+
+        min-width: 0;
+
+        gap: 10px;
+
+    }
+
+    .workspace-dock-host > .workspace-sidebar {
+
+        position: relative;
+        top: auto;
+
+        width: 100%;
+        box-sizing: border-box;
+
+    }
+
+    .desktop-mini-player-host {
+
+        display: flex;
+
+        justify-content: center;
+
+        min-width: 0;
+
+    }
+
+    .desktop-mini-player-host:has(
+        .mini-player-reveal[hidden]
+    ) {
+
+        display: none;
+
+    }
+
+    .desktop-mini-player-host
+    .mini-player-reveal {
+
+        --mini-orb-size:
+            var(--desktop-sidebar-compact, 52px);
+
+        --mini-expanded-width:
+            var(--desktop-sidebar-width, 205px);
+
+    }
+
+    .desktop-mini-player-host
+    .mini-player {
+
+        height: var(--mini-orb-size);
+
+    }
+
+    .desktop-mini-player-host
+    .mini-orb-core {
+
+        width: 30px;
+        height: 30px;
+
+    }
+
+    .desktop-mini-player-host
+    .mini-orb-core svg {
+
+        width: 18px;
+        height: 18px;
+
+    }
+
+    .desktop-mini-player-host
+    .mini-player-progress {
+
+        bottom: 6px;
+
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .workspace-dock-host {
+
+        display: contents;
+
+    }
+
+    .desktop-mini-player-host {
+
+        display: none;
+
+    }
+
+    .workspace-sidebar.has-mini-player {
+
+        height: auto;
+
+        display: flex;
+        flex-direction: column;
+
+        border-radius: 24px;
+
+    }
+
+    .workspace-sidebar
+    > .mini-player-reveal {
+
+        flex-shrink: 0;
+
+        width: 100%;
+
+    }
+
+    .workspace-sidebar
+    > .workspace-nav {
+
+        flex-shrink: 0;
+
+    }
+
+    .workspace-sidebar
+    .mini-player {
+
+        background: transparent;
+
+        box-shadow: none;
+
+    }
+
+    body.has-global-mini-player {
+
+        padding-bottom: calc(
+            173px +
+            env(safe-area-inset-bottom, 0px)
+        );
+
+    }
+
+}
