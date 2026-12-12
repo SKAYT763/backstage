@@ -14,6 +14,7 @@ import { LiquidUI } from "./ui/liquid.js";
 import { DesktopUI } from "./ui/desktop.js";
 import { HomeUI } from "./ui/home.js";
 import { SmartHelp } from "./ui/help.js";
+import { InspectorUI } from "./ui/inspector.js";
 
 
 /* =====================================
@@ -23,6 +24,7 @@ import { SmartHelp } from "./ui/help.js";
 const audioCore = new AudioCore();
 
 const audioInspector = new AudioInspector();
+const inspectorUI = new InspectorUI();
 
 console.log("BACKSTAGE Audio Inspector 1.0: Ready");
 
@@ -90,6 +92,7 @@ function resetAudio() {
     currentInspectorResult = null;
 
     inspectorStatus = "idle";
+   inspectorUI.reset();
    
 
    /* Очистка состояния текущего файла */
@@ -147,11 +150,7 @@ function formatDuration(seconds) {
    4.1. Audio Inspector Pipeline
    ===================================== */
 
-async function runAudioInspector(
-    file,
-    requestId,
-    inspectorInfo
-) {
+async function runAudioInspector(file, requestId) {
 
     if (requestId !== analysisRequestId) {
         return;
@@ -161,37 +160,26 @@ async function runAudioInspector(
 
     currentInspectorResult = null;
 
-    const startTime = performance.now();
+    inspectorUI.loading();
 
-    inspectorInfo.textContent =
-        "Audio Inspector: анализ...";
+    const startTime = performance.now();
 
     try {
 
         const result =
             await audioInspector.inspect(file);
 
-        /* Проверяем актуальность запроса */
-
         if (requestId !== analysisRequestId) {
             return;
         }
-
-        /* Сохраняем результат */
 
         currentInspectorResult = result;
 
         inspectorStatus = "ready";
 
-       updateAudioSummary();
+        updateAudioSummary();
 
-        const elapsed =
-            performance.now() - startTime;
-
-        inspectorInfo.textContent =
-            result.warnings.length > 0
-                ? "Audio Inspector: Ready (warnings)"
-                : "Audio Inspector: Ready";
+        inspectorUI.render(result);
 
         console.log(
             "BACKSTAGE Audio Inspector",
@@ -199,13 +187,14 @@ async function runAudioInspector(
                 ...result,
 
                 analysisTimeMs:
-                    Number(elapsed.toFixed(2))
+                    Number(
+                        (performance.now() - startTime)
+                            .toFixed(2)
+                    )
             }
         );
 
     } catch (error) {
-
-        /* Игнорируем устаревшие ошибки */
 
         if (requestId !== analysisRequestId) {
             return;
@@ -215,8 +204,7 @@ async function runAudioInspector(
 
         inspectorStatus = "error";
 
-        inspectorInfo.textContent =
-            "Audio Inspector: ошибка анализа";
+        inspectorUI.error();
 
         console.error(
             "BACKSTAGE Audio Inspector Error:",
@@ -299,20 +287,13 @@ function updatePlaybackStatus() {
         return;
     }
 
-    const messages = {
-
-        idle: "Audio Playback: Idle",
-
-        loading: "Audio Playback: загрузка...",
-
-        ready: "Audio Playback: Ready",
-
-        error: "Audio Playback: ошибка воспроизведения"
-
-    };
+    playbackInfo.hidden =
+        playbackStatus !== "error";
 
     playbackInfo.textContent =
-        messages[playbackStatus];
+        playbackStatus === "error"
+            ? "Не удалось воспроизвести аудиофайл."
+            : "";
 
 }
 
@@ -419,25 +400,17 @@ updatePlaybackStatus();
 
     const engineInfo = document.createElement("div");
 
-    engineInfo.textContent =
-        "Audio Engine: декодирование...";
-
+    engineInfo.hidden = true;
     
     audioStats.appendChild(engineInfo);
 
 
-    /* Запускаем Audio Inspector */
+   /* Запускаем Audio Inspector */
 
-    const inspectorInfo =
-        document.createElement("div");
-
-    audioStats.appendChild(inspectorInfo);
-
-    void runAudioInspector(
-        file,
-        requestId,
-        inspectorInfo
-    );
+void runAudioInspector(
+    file,
+    requestId
+);
 
    
     /* Запускаем Audio Core */
@@ -453,8 +426,7 @@ updatePlaybackStatus();
             return;
         }
 
-        engineInfo.textContent =
-            "Audio Engine: Ready";
+       engineInfo.hidden = true;
 
         console.log("BACKSTAGE Audio Core", {
             fileName: file.name,
@@ -479,7 +451,9 @@ updatePlaybackStatus();
         }
 
         engineInfo.textContent =
-            "Audio Engine: ошибка декодирования";
+    "Некоторые инструменты анализа недоступны.";
+
+engineInfo.hidden = false;
 
         console.error(
             "BACKSTAGE Audio Core Error:",
