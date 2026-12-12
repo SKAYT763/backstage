@@ -732,3 +732,18 @@
     }
 
 }
+
+
+/* ========================================
+   15. MOBILE VOLUME OPTIMIZATION
+   ======================================== */
+
+@media (max-width: 768px) {
+
+    .signature-player .player-volume {
+
+        display: none;
+
+    }
+
+}
