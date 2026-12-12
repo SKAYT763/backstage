@@ -127,7 +127,7 @@ export class NavigationEngine {
             "[data-nav-tab]"
         );
 
-        if (firstTab) {
+                if (firstTab) {
 
             const savedTab =
                 this.activeTabs.get(moduleId);
@@ -137,8 +137,19 @@ export class NavigationEngine {
             );
         }
 
+        this.root.dispatchEvent(
+            new CustomEvent(
+                "backstage:modulechange",
+                {
+                    detail: this.getState(),
+                    bubbles: true
+                }
+            )
+        );
+
         return true;
     }
+   
 
     /* 5. Переключение вкладок */
 
