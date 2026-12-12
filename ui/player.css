@@ -1419,3 +1419,89 @@
 
 }
 
+
+/* ========================================
+   22. FLIP ANIMATION ENGINE
+   ======================================== */
+
+
+/* Playback button spatial geometry */
+
+.signature-player.is-morph-ready
+#playerPlay {
+
+    position: relative;
+
+    transform-origin: top left;
+
+}
+
+
+/* Prevent animation conflicts */
+
+.signature-player
+#playerPlay.is-flip-animating {
+
+    z-index: 10;
+
+    will-change: transform;
+
+    transition: none;
+
+}
+
+
+/* Allow the button to travel freely */
+
+.signature-player.is-morph-ready[data-player-mode="studio"]
+.player-controls {
+
+    overflow: visible;
+
+}
+
+
+/* Preserve compact clipping */
+
+.signature-player.is-morph-ready[data-player-mode="compact"]
+.player-controls {
+
+    overflow: hidden;
+
+}
+
+
+/* Prevent active-state transform conflicts */
+
+.signature-player
+#playerPlay.is-flip-animating:active {
+
+    transition: none;
+
+}
+
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .signature-player
+    #playerPlay.is-flip-animating {
+
+        will-change: auto;
+
+    }
+
+}
+
+
+/* Lite Performance */
+
+:root[data-performance="lite"]
+.signature-player
+#playerPlay.is-flip-animating {
+
+    will-change: auto;
+
+}
+
