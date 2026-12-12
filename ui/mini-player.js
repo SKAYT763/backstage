@@ -1,0 +1,483 @@
+
+/* ========================================
+   BACKSTAGE by SKAYT
+   Dual Ambient Player UI 1.0
+   ======================================== */
+
+export class MiniPlayerUI {
+
+    /* 1. Constructor */
+
+    constructor(controller, options = {}) {
+
+        this.controller = controller;
+
+        this.onOpen = options.onOpen || null;
+
+        const $ = id =>
+            document.getElementById(id);
+
+        this.reveal = $("globalMiniReveal");
+        this.root = $("globalMiniPlayer");
+
+        this.play = $("miniPlayerPlay");
+        this.open = $("miniPlayerOpen");
+
+        this.title = $("miniPlayerTitle");
+        this.current = $("miniPlayerCurrent");
+        this.duration = $("miniPlayerDuration");
+
+        this.progress = $("miniPlayerProgress");
+        this.status = $("miniPlayerStatus");
+
+        this.radial = $("miniRadialSpectrum");
+        this.linear = $("miniLinearSpectrum");
+
+        this.progressBar =
+            this.progress?.parentElement;
+
+        this.playIcon = this.play?.querySelector(
+            '[data-mini-icon="play"]'
+        );
+
+        this.pauseIcon = this.play?.querySelector(
+            '[data-mini-icon="pause"]'
+        );
+
+        this.desktop = window.matchMedia(
+            "(min-width: 769px)"
+        );
+
+        this.expansion = 0;
+        this.revealProgress = 0;
+
+        this.initialized = false;
+
+        this.abortController = null;
+        this.unsubscribe = null;
+
+        this.requestId = 0;
+        this.lastTrack = null;
+
+        this.spectrumSegments = 64;
+
+    }
+
+
+    /* 2. Initialization */
+
+    init() {
+
+        if (this.initialized) return;
+
+        const required = [
+
+            this.reveal,
+            this.root,
+            this.play,
+            this.open,
+            this.title,
+            this.current,
+            this.duration,
+            this.progress,
+            this.progressBar,
+            this.status,
+            this.radial,
+            this.linear,
+            this.playIcon,
+            this.pauseIcon
+
+        ];
+
+        if (required.some(element => !element)) {
+
+            throw new Error(
+                "Dual Ambient Player markup incomplete"
+            );
+
+        }
+
+        this.abortController =
+            new AbortController();
+
+        const options = {
+
+            signal: this.abortController.signal
+
+        };
+
+        this.play.addEventListener(
+
+            "click",
+
+            () => this.togglePlayback(),
+
+            options
+
+        );
+
+        this.open.addEventListener(
+
+            "click",
+
+            () => this.onOpen?.(),
+
+            options
+
+        );
+
+        this.desktop.addEventListener(
+
+            "change",
+
+            () => this.updateLayout(),
+
+            options
+
+        );
+
+        this.initialized = true;
+
+        this.setExpansion(0);
+        this.setVisible(false);
+
+        this.unsubscribe =
+            this.controller.subscribe(
+
+                state => this.render(state)
+
+            );
+
+        this.updateLayout();
+
+    }
+
+
+    /* 3. Playback Commands */
+
+    async togglePlayback() {
+
+        const state =
+            this.controller.getState();
+
+        if (!state.available || !state.ready) {
+
+            return;
+
+        }
+
+        const requestId = ++this.requestId;
+
+        this.status.textContent = "";
+
+        try {
+
+            await this.controller.togglePlayback();
+
+        } catch (error) {
+
+            if (
+
+                requestId !== this.requestId ||
+
+                error?.name === "AbortError"
+
+            ) {
+
+                return;
+
+            }
+
+            this.status.textContent =
+                "Не удалось воспроизвести аудио";
+
+            console.warn(
+
+                "Mini Player playback error:",
+
+                error
+
+            );
+
+        }
+
+    }
+
+
+    /* 4. Shared State */
+
+    render(state) {
+
+        const track = state.track;
+
+        if (track !== this.lastTrack) {
+
+            this.lastTrack = track;
+
+            this.requestId++;
+
+            this.status.textContent = "";
+
+        }
+
+        const title = track?.title ||
+            "Трек не загружен";
+
+        this.title.textContent = title;
+        this.title.title = title;
+
+        this.current.textContent =
+            this.formatTime(state.currentTime);
+
+        this.duration.textContent =
+            this.formatTime(state.duration);
+
+        this.play.disabled =
+            !state.available || !state.ready;
+
+        const playing = Boolean(state.playing);
+
+        this.playIcon.hidden = playing;
+        this.pauseIcon.hidden = !playing;
+
+        const label = playing
+            ? "Пауза"
+            : "Воспроизвести";
+
+        this.play.setAttribute(
+            "aria-label",
+            label
+        );
+
+        this.play.title = label;
+
+        this.root.classList.toggle(
+
+            "is-playing",
+
+            playing
+
+        );
+
+        const progress = this.clamp(
+            state.progress
+        );
+
+        this.progress.style.transform =
+            `scaleX(${progress})`;
+
+        this.progressBar.setAttribute(
+
+            "aria-valuenow",
+
+            String(Math.round(progress * 100))
+
+        );
+
+        this.progressBar.setAttribute(
+
+            "aria-valuetext",
+
+            `${this.formatTime(state.currentTime)} / ` +
+            this.formatTime(state.duration)
+
+        );
+
+        this.updateTrackAccess(state);
+
+    }
+
+
+    /* 5. Adaptive Layout */
+
+    updateLayout() {
+
+        this.root.dataset.layout =
+            this.desktop.matches
+                ? "orbital"
+                : "capsule";
+
+        this.updateTrackAccess(
+            this.controller.getState()
+        );
+
+    }
+
+    updateTrackAccess(state) {
+
+        const collapsed =
+
+            this.desktop.matches &&
+
+            this.expansion < 0.99;
+
+        const enabled =
+
+            !collapsed &&
+
+            state.hasTrack &&
+
+            typeof this.onOpen === "function";
+
+        if (
+            !enabled &&
+            document.activeElement === this.open &&
+            !this.play.disabled &&
+            !this.reveal.hidden
+        ) {
+
+            this.play.focus({
+                preventScroll: true
+            });
+
+        }
+
+        this.open.disabled = !enabled;
+
+        this.open.inert = collapsed;
+
+        this.open.setAttribute(
+
+            "aria-hidden",
+
+            String(collapsed)
+
+        );
+
+        this.progressBar.setAttribute(
+
+            "aria-hidden",
+
+            String(collapsed)
+
+        );
+
+    }
+
+
+    /* 6. Orbital Expansion API */
+
+    setExpansion(value) {
+
+        this.expansion = this.clamp(value);
+
+        this.reveal.style.setProperty(
+
+            "--mini-expand",
+
+            String(this.expansion)
+
+        );
+
+        this.reveal.dataset.expanded = String(
+
+            this.expansion >= 0.99
+
+        );
+
+        this.updateTrackAccess(
+
+            this.controller.getState()
+
+        );
+
+    }
+
+
+    /* 7. Liquid Reveal API */
+
+    setRevealProgress(value) {
+
+        this.revealProgress = this.clamp(value);
+
+        this.reveal.style.setProperty(
+
+            "--mini-reveal",
+
+            String(this.revealProgress)
+
+        );
+
+    }
+
+    setVisible(visible) {
+
+        const show = Boolean(visible);
+
+        this.setRevealProgress(show ? 1 : 0);
+
+        this.reveal.inert = !show;
+
+        this.reveal.setAttribute(
+
+            "aria-hidden",
+
+            String(!show)
+
+        );
+
+        this.reveal.hidden = !show;
+
+    }
+
+
+    /* 8. Spectrum Rendering Target */
+
+    getSpectrumCanvas() {
+
+        return this.desktop.matches
+            ? this.radial
+            : this.linear;
+
+    }
+
+
+    /* 9. Utilities */
+
+    clamp(value) {
+
+        return Number.isFinite(value)
+
+            ? Math.max(0, Math.min(1, value))
+
+            : 0;
+
+    }
+
+    formatTime(seconds) {
+
+        const value = Number.isFinite(seconds)
+
+            ? Math.max(0, Math.floor(seconds))
+
+            : 0;
+
+        return `${Math.floor(value / 60)}:${
+            String(value % 60).padStart(2, "0")
+        }`;
+
+    }
+
+
+    /* 10. Cleanup */
+
+    destroy() {
+
+        if (!this.initialized) return;
+
+        this.requestId++;
+
+        this.abortController?.abort();
+
+        this.unsubscribe?.();
+
+        this.unsubscribe = null;
+        this.abortController = null;
+
+        this.setVisible(false);
+
+        this.initialized = false;
+
+    }
+
+}
