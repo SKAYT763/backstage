@@ -804,6 +804,29 @@
                 <p id="playerFileInfo"></p>
 
             </div>
+            
+
+            <!-- Player Mode Switch -->
+
+<button
+    type="button"
+    class="player-button player-mode-toggle"
+    id="playerModeToggle"
+    aria-label="Свернуть плеер"
+    aria-expanded="true"
+    aria-controls="playerStudioControls"
+    title="Свернуть плеер"
+    hidden
+>
+
+    <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+    >
+        <path d="m6 15 6-6 6 6"/>
+    </svg>
+
+</button>
 
         </div>
         
@@ -850,7 +873,7 @@
 
         <!-- Playback Controls -->
 
-        <div class="player-controls">
+       <div class="player-controls" id="playerStudioControls">
 
             <button
                 type="button"
