@@ -1505,3 +1505,717 @@
 
 }
 
+
+/* ========================================
+   23. UNIFIED LIQUID MORPH 2.0
+   ======================================== */
+
+
+/* 23.1 Unified Motion Variables */
+
+.signature-player.is-liquid-v2 {
+
+    --player-studio: 1;
+
+    --player-compact: 0;
+
+    --liquid-stretch: 0.12;
+
+    --liquid-studio-play: 48px;
+
+    --liquid-studio-artwork: 46px;
+
+    --liquid-studio-padding: 4px;
+
+    --liquid-studio-gap: 12px;
+
+    --liquid-compact-padding: 12px;
+
+    position: relative;
+
+    isolation: isolate;
+
+    overflow: visible;
+
+    row-gap: 0;
+
+    padding: calc(
+
+        var(--liquid-studio-padding) *
+        var(--player-studio)
+
+        +
+
+        var(--liquid-compact-padding) *
+        var(--player-compact)
+
+    ) calc(
+
+        var(--liquid-compact-padding) *
+        var(--player-compact)
+
+    );
+
+    border-radius: 20px;
+
+    transition: none;
+
+}
+
+
+/* 23.2 Remove Previous Compact Surface */
+
+.signature-player.is-liquid-v2[data-player-mode],
+
+:root[data-interface="glass"]
+.signature-player.is-liquid-v2[data-player-mode] {
+
+    background: transparent;
+
+    box-shadow: none;
+
+    border: none;
+
+    padding: calc(
+
+        var(--liquid-studio-padding) *
+        var(--player-studio)
+
+        +
+
+        var(--liquid-compact-padding) *
+        var(--player-compact)
+
+    ) calc(
+
+        var(--liquid-compact-padding) *
+        var(--player-compact)
+
+    );
+
+}
+
+
+/* 23.3 Soft Glass Surface */
+
+.signature-player.is-liquid-v2::before {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    z-index: -1;
+
+    pointer-events: none;
+
+    border-radius: inherit;
+
+    background: var(--graphite-surface);
+
+    opacity: var(--player-compact);
+
+    box-shadow:
+
+        inset 0 0 0 1px
+        rgba(255, 255, 255, .07);
+
+}
+
+
+:root[data-interface="glass"]
+.signature-player.is-liquid-v2::before {
+
+    background: var(--glass-background);
+
+    box-shadow:
+
+        inset 0 0 0 1px
+        rgba(167, 139, 250, .12),
+
+        inset 0 1px 2px
+        rgba(255, 255, 255, .035);
+
+}
+
+
+/* Adaptive Theme Border */
+
+@supports (
+    color: color-mix(
+        in srgb,
+        white,
+        transparent
+    )
+) {
+
+    :root[data-interface="glass"]
+    .signature-player.is-liquid-v2::before {
+
+        box-shadow:
+
+            inset 0 0 0 1px
+
+            color-mix(
+
+                in srgb,
+
+                var(--accent) 12%,
+
+                transparent
+
+            ),
+
+            inset 0 1px 2px
+
+            rgba(255, 255, 255, .035);
+
+    }
+
+}
+
+
+/* 23.4 Unified Track Header */
+
+.signature-player.is-liquid-v2
+.player-header {
+
+    gap: calc(
+
+        10px +
+
+        2px * var(--player-studio)
+
+    );
+
+    margin-bottom: calc(
+
+        6px +
+
+        6px * var(--player-studio)
+
+    );
+
+}
+
+
+.signature-player.is-liquid-v2
+.player-artwork {
+
+    width: calc(
+
+        var(--liquid-studio-artwork) *
+        var(--player-studio)
+
+        +
+
+        40px * var(--player-compact)
+
+    );
+
+    height: calc(
+
+        var(--liquid-studio-artwork) *
+        var(--player-studio)
+
+        +
+
+        40px * var(--player-compact)
+
+    );
+
+    border-radius: calc(
+
+        11px + var(--player-studio) * 1px
+
+    );
+
+    transition: none;
+
+}
+
+
+.signature-player.is-liquid-v2
+.player-artwork svg {
+
+    width: calc(
+
+        26px + 3px * var(--player-studio)
+
+    );
+
+    height: calc(
+
+        26px + 3px * var(--player-studio)
+
+    );
+
+}
+
+
+.signature-player.is-liquid-v2
+.player-track {
+
+    min-width: 0;
+
+    flex: 1;
+
+}
+
+
+.signature-player.is-liquid-v2
+#fileName {
+
+    font-size: calc(
+
+        14px + 4px * var(--player-studio)
+
+    );
+
+}
+
+
+.signature-player.is-liquid-v2
+#playerFileInfo {
+
+    font-size: calc(
+
+        11px + var(--player-studio) * 1px
+
+    );
+
+}
+
+
+/* 23.5 Liquid Playback Button */
+
+.signature-player.is-liquid-v2
+#playerPlay {
+
+    flex-shrink: 0;
+
+    width: calc(
+
+        var(--liquid-studio-play) *
+        var(--player-studio)
+
+        +
+
+        38px * var(--player-compact)
+
+    );
+
+    height: calc(
+
+        var(--liquid-studio-play) *
+        var(--player-studio)
+
+        +
+
+        38px * var(--player-compact)
+
+    );
+
+    transform-origin: center;
+
+    transition: transform 180ms ease;
+
+}
+
+
+.signature-player.is-liquid-v2
+#playerPlay svg {
+
+    width: calc(
+
+        20px + 4px * var(--player-studio)
+
+    );
+
+    height: calc(
+
+        20px + 4px * var(--player-studio)
+
+    );
+
+}
+
+
+.signature-player.is-liquid-v2
+#playerPlay.is-flip-animating {
+
+    z-index: 20;
+
+    transition: none;
+
+    will-change: transform;
+
+}
+
+
+/* 23.6 Unified Secondary Controls */
+
+.signature-player.is-liquid-v2
+.player-controls {
+
+    max-height: calc(
+
+        58px * var(--player-studio)
+
+    );
+
+    margin-top: calc(
+
+        var(--liquid-studio-gap) *
+        var(--player-studio)
+
+    );
+
+    opacity: 1;
+
+}
+
+
+.signature-player.is-liquid-v2
+#playerRestart,
+
+.signature-player.is-liquid-v2
+#playerLoop {
+
+    opacity: var(--player-studio);
+
+}
+
+
+.signature-player.is-liquid-v2
+.player-volume {
+
+    opacity: var(--player-studio);
+
+    max-height: calc(
+
+        44px * var(--player-studio)
+
+    );
+
+    margin-top: calc(
+
+        var(--liquid-studio-gap) *
+        var(--player-studio)
+
+    );
+
+}
+
+
+.signature-player.is-liquid-v2
+.player-mode-toggle svg {
+
+    transform: rotate(
+
+        calc(
+            180deg * var(--player-compact)
+        )
+
+    );
+
+    transition: none;
+
+}
+
+
+/* 23.7 Waveform Dissolve */
+
+.signature-player.is-liquid-v2
+.player-timeline {
+
+    position: relative;
+
+    gap: 0;
+
+}
+
+
+.signature-player.is-liquid-v2
+#waveform {
+
+    height: calc(
+
+        var(--player-wave-height) *
+        var(--player-studio)
+
+    );
+
+    opacity: var(--player-studio);
+
+    transition: none;
+
+}
+
+
+/* Crossfade Into Compact Timeline */
+
+.signature-player.is-liquid-v2
+.player-timeline.has-waveform
+#playerSeek {
+
+    position: static;
+
+    display: block;
+
+    width: 100%;
+
+    height: calc(
+
+        24px * var(--player-compact)
+
+    );
+
+    min-height: 0;
+
+    margin: 0;
+
+    padding: 0;
+
+    clip-path: none;
+
+    overflow: hidden;
+
+    opacity: var(--player-compact);
+
+    transition: none;
+
+}
+
+
+.signature-player.is-liquid-v2
+.player-timeline.has-waveform
+#playerSeek::-webkit-slider-runnable-track {
+
+    height: 3px;
+
+}
+
+
+.signature-player.is-liquid-v2
+.player-timeline.has-waveform
+#playerSeek::-moz-range-track {
+
+    height: 3px;
+
+}
+
+
+.signature-player.is-liquid-v2
+.player-timeline.has-waveform
+#playerSeek::-webkit-slider-thumb {
+
+    width: 9px;
+
+    height: 9px;
+
+    margin-top: -3px;
+
+}
+
+
+.signature-player.is-liquid-v2
+.player-timeline.has-waveform
+#playerSeek::-moz-range-thumb {
+
+    width: 9px;
+
+    height: 9px;
+
+}
+
+
+/* Preserve Studio Keyboard Seeking */
+
+.signature-player.is-liquid-v2
+[data-player-mode="studio"] {
+
+    /* Reserved */
+
+}
+
+
+.signature-player.is-liquid-v2[data-player-mode="studio"]
+.player-timeline.has-waveform
+#playerSeek {
+
+    pointer-events: none;
+
+}
+
+
+.signature-player.is-liquid-v2[data-player-mode="compact"]
+.player-timeline.has-waveform
+#playerSeek {
+
+    pointer-events: auto;
+
+}
+
+
+/* 23.8 Timeline Typography */
+
+.signature-player.is-liquid-v2
+.player-time {
+
+    font-size: calc(
+
+        10px + 2px * var(--player-studio)
+
+    );
+
+    margin-top: calc(
+
+        4px * var(--player-studio)
+
+    );
+
+}
+
+
+/* 23.9 Final Compact Geometry */
+
+.signature-player.is-liquid-v2.is-morph-collapsed
+#waveform,
+
+.signature-player.is-liquid-v2.is-morph-collapsed
+.player-controls {
+
+    display: flex;
+
+    height: 0;
+
+    min-height: 0;
+
+    max-height: 0;
+
+    margin: 0;
+
+    padding: 0;
+
+    visibility: hidden;
+
+    overflow: hidden;
+
+}
+
+
+/* 23.10 Desktop Geometry */
+
+@media (min-width: 769px) {
+
+    .signature-player.is-liquid-v2.is-morph-collapsed
+    .player-volume {
+
+        display: flex;
+
+        height: 0;
+
+        min-height: 0;
+
+        max-height: 0;
+
+        margin: 0;
+
+        padding: 0;
+
+        visibility: hidden;
+
+        overflow: hidden;
+
+    }
+
+}
+
+
+/* 23.11 Mobile Geometry */
+
+@media (max-width: 768px) {
+
+    .signature-player.is-liquid-v2 {
+
+        --liquid-studio-play: 46px;
+
+        --liquid-studio-artwork: 42px;
+
+        --liquid-studio-padding: 2px;
+
+        --liquid-studio-gap: 10px;
+
+        --liquid-compact-padding: 10px;
+
+        --player-wave-height: 56px;
+
+    }
+
+    .signature-player.is-liquid-v2
+    .player-header {
+
+        gap: calc(
+
+            8px +
+
+            4px * var(--player-studio)
+
+        );
+
+        margin-bottom: calc(
+
+            6px +
+
+            4px * var(--player-studio)
+
+        );
+
+    }
+
+    .signature-player.is-liquid-v2
+    #fileName {
+
+        font-size: calc(
+
+            13px +
+
+            3px * var(--player-studio)
+
+        );
+
+    }
+
+    .signature-player.is-liquid-v2
+    .player-volume {
+
+        display: none;
+
+    }
+
+}
+
+
+/* 23.12 Motion Preferences */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .signature-player.is-liquid-v2
+    #playerPlay {
+
+        transition: none;
+
+    }
+
+}
+
+
+:root[data-performance="lite"]
+.signature-player.is-liquid-v2
+#playerPlay {
+
+    transition: none;
+
+}
