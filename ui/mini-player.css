@@ -812,20 +812,20 @@
 :root[data-interface="legacy"]
 .mini-orb-glow,
 
-:root[data-performance="lite"]
+:root[data-glass-performance="lite"]
 .mini-orb-glow {
 
     display: none;
 
 }
 
-:root[data-performance="lite"]
+:root[data-glass-performance="lite"]
 .mini-orb-core,
 
-:root[data-performance="lite"]
+:root[data-glass-performance="lite"]
 .mini-music-icon,
 
-:root[data-performance="lite"]
+:root[data-glass-performance="lite"]
 .mini-playback-icons {
 
     transition: none;
@@ -974,10 +974,10 @@
 
 }
 
-:root[data-performance="lite"] .mini-player-orb
+:root[data-glass-performance="lite"] .mini-player-orb
 .mini-music-icon,
 
-:root[data-performance="lite"] .mini-player-orb
+:root[data-glass-performance="lite"] .mini-player-orb
 .mini-playback-icons {
     transition: none;
 }
@@ -1376,10 +1376,10 @@
 
 }
 
-:root[data-performance="lite"]
+:root[data-glass-performance="lite"]
 .desktop-mini-player-host .mini-player,
 
-:root[data-performance="lite"]
+:root[data-glass-performance="lite"]
 .workspace-sidebar .mini-player {
 
     transform: none;
