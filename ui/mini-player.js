@@ -50,6 +50,14 @@ export class MiniPlayerUI {
 
         this.expansion = 0;
         this.revealProgress = 0;
+       this.revealFrame = null;
+this.revealTarget = 0;
+
+this.motion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+);
+
+this.performanceObserver = null;
 
         this.initialized = false;
 
@@ -135,6 +143,45 @@ export class MiniPlayerUI {
             options
 
         );
+
+       
+       /* Liquid Motion Preferences */
+
+this.motion.addEventListener(
+    "change",
+    () => {
+        if (!this.canAnimate()) {
+            this.finishReveal();
+        }
+    },
+    options
+);
+
+document.addEventListener(
+    "visibilitychange",
+    () => {
+        if (document.hidden) {
+            this.finishReveal();
+        }
+    },
+    options
+);
+
+this.performanceObserver = new MutationObserver(
+    () => {
+        if (!this.canAnimate()) {
+            this.finishReveal();
+        }
+    }
+);
+
+this.performanceObserver.observe(
+    document.documentElement,
+    {
+        attributes: true,
+        attributeFilter: ["data-performance"]
+    }
+);
 
         this.initialized = true;
 
@@ -383,8 +430,37 @@ this.pauseIcon.toggleAttribute("hidden", !playing);
 
     }
 
-
+    
     /* 7. Liquid Reveal API */
+
+    canAnimate() {
+
+        return (
+
+            !this.motion.matches &&
+
+            !document.hidden &&
+
+            document.documentElement.dataset.performance
+                !== "lite"
+
+        );
+
+    }
+
+    stopRevealFrame() {
+
+        if (this.revealFrame !== null) {
+
+            cancelAnimationFrame(
+                this.revealFrame
+            );
+
+            this.revealFrame = null;
+
+        }
+
+    }
 
     setRevealProgress(value) {
 
@@ -400,27 +476,152 @@ this.pauseIcon.toggleAttribute("hidden", !playing);
 
     }
 
-    setVisible(visible) {
+    finishReveal() {
 
-        const show = Boolean(visible);
+        this.stopRevealFrame();
 
-        this.setRevealProgress(show ? 1 : 0);
+        const show = this.revealTarget === 1;
 
-        this.reveal.inert = !show;
-
-        this.reveal.setAttribute(
-
-            "aria-hidden",
-
-            String(!show)
-
+        this.setRevealProgress(
+            this.revealTarget
         );
 
         this.reveal.hidden = !show;
 
+        this.reveal.inert = !show;
+
+        this.reveal.setAttribute(
+            "aria-hidden",
+            String(!show)
+        );
+
+        this.reveal.classList.remove(
+            "is-revealing"
+        );
+
     }
 
+    setVisible(visible, animate = true) {
 
+        const show = Boolean(visible);
+
+        const target = show ? 1 : 0;
+
+        if (
+            target === this.revealTarget &&
+            this.revealFrame !== null &&
+            animate
+        ) {
+            return;
+        }
+
+        this.stopRevealFrame();
+
+        this.revealTarget = target;
+
+        const start = this.revealProgress;
+
+        const distance = Math.abs(
+            target - start
+        );
+
+        if (show) {
+
+            this.reveal.hidden = false;
+
+        }
+
+        if (
+            !show &&
+            this.reveal.contains(
+                document.activeElement
+            )
+        ) {
+
+            document.activeElement.blur();
+
+        }
+
+        this.reveal.inert = true;
+
+        this.reveal.setAttribute(
+            "aria-hidden",
+            "true"
+        );
+
+        if (
+
+            !animate ||
+
+            !this.canAnimate() ||
+
+            distance < 0.001
+
+        ) {
+
+            this.finishReveal();
+
+            return;
+
+        }
+
+        this.reveal.classList.add(
+            "is-revealing"
+        );
+
+        const duration = Math.max(
+
+            100,
+
+            (show ? 400 : 320) *
+                Math.sqrt(distance)
+
+        );
+
+        const started = performance.now();
+
+        const frame = now => {
+
+            const t = this.clamp(
+
+                (now - started) / duration
+
+            );
+
+            /* Smootherstep */
+
+            const eased =
+
+                t * t * t *
+
+                (t * (t * 6 - 15) + 10);
+
+            this.setRevealProgress(
+
+                start +
+                (target - start) * eased
+
+            );
+
+            if (t < 1) {
+
+                this.revealFrame =
+                    requestAnimationFrame(frame);
+
+            } else {
+
+                this.finishReveal();
+
+            }
+
+        };
+
+        this.revealFrame =
+            requestAnimationFrame(frame);
+
+    }
+
+   
     /* 8. Spectrum Rendering Target */
 
     getSpectrumCanvas() {
@@ -474,7 +675,11 @@ this.pauseIcon.toggleAttribute("hidden", !playing);
         this.unsubscribe = null;
         this.abortController = null;
 
-        this.setVisible(false);
+        this.performanceObserver?.disconnect();
+
+this.performanceObserver = null;
+
+this.setVisible(false, false);
 
         this.initialized = false;
 
