@@ -585,14 +585,17 @@ this.pauseIcon.toggleAttribute("hidden", !playing);
             "is-revealing"
         );
 
-        const duration = Math.max(
+        const baseDuration = this.desktop.matches
+    ? (show ? 400 : 320)
+    : (show ? 280 : 220);
 
-            100,
+const duration = Math.max(
 
-            (show ? 400 : 320) *
-                Math.sqrt(distance)
+    100,
 
-        );
+    baseDuration * Math.sqrt(distance)
+
+);
 
         const started = performance.now();
 
