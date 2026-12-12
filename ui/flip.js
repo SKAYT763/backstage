@@ -1,11 +1,11 @@
 
 /* ========================================
    BACKSTAGE by SKAYT
-   FLIP Animation Engine 1.0
+   FLIP Animation Engine 2.0
+   Unified Liquid Motion
    ======================================== */
 
-import { SpringPhysics } from "./spring.js";
-
+const STRETCH = 0.12;
 
 export class FlipAnimation {
 
@@ -19,47 +19,23 @@ export class FlipAnimation {
 
         this.active = false;
 
-        this.progress = 0;
-
-        this.motion = window.matchMedia(
-            "(prefers-reduced-motion: reduce)"
-        );
-
-        this.spring = new SpringPhysics(
-            x => this.render(x)
-        );
-
     }
 
 
-    /* 2. Motion Preferences */
-
-    canAnimate() {
-
-        return (
-
-            !this.motion.matches &&
-
-            document.documentElement.dataset
-                .performance !== "lite"
-
-        );
-
-    }
-
-
-    /* 3. FIRST */
+    /* 2. Capture Visual Geometry */
 
     capture() {
 
         const rect =
             this.element.getBoundingClientRect();
 
-        const first = {
+        this.cancel();
 
-            left: rect.left,
+        this.first = {
 
-            top: rect.top,
+            x: rect.left + rect.width / 2,
+
+            y: rect.top + rect.height / 2,
 
             width: rect.width,
 
@@ -67,31 +43,19 @@ export class FlipAnimation {
 
         };
 
-        this.cancel();
-
-        this.first = first;
-
-        return first;
-
     }
 
 
-    /* 4. PLAY */
+    /* 3. Prepare Animation */
 
-    play(animate = true) {
+    prepare() {
 
         if (
-            !animate ||
-            !this.canAnimate() ||
             !this.first ||
             this.first.width <= 0 ||
             this.first.height <= 0
         ) {
-
-            this.cancel();
-
             return;
-
         }
 
         this.active = true;
@@ -100,69 +64,30 @@ export class FlipAnimation {
             "is-flip-animating"
         );
 
-        this.spring.x = 1;
-
-        this.spring.y = 1;
-
-        this.render(1);
-
-        if (!this.active) {
-            return;
-        }
-
-        this.spring.setTarget(
-            0,
-            0,
-            170,
-            21
-        );
-
     }
 
 
-    /* 5. Dynamic FLIP Rendering */
+    /* 4. Unified Spatial Rendering */
 
-    render(value) {
+    render(progress, velocity = 0) {
 
-        if (
-            !this.active ||
-            !this.first
-        ) {
+        if (!this.active || !this.first) {
             return;
         }
 
-        if (
-            !this.canAnimate() ||
-            !Number.isFinite(value)
-        ) {
-
-            this.cancel();
-
-            return;
-
-        }
-
-        const progress = Math.max(
+        const p = Math.max(
             0,
-            Math.min(1, value)
+            Math.min(1, progress)
         );
-
-        this.progress = progress;
-
-
-        /* Restore natural geometry */
 
         this.element.style.transform = "none";
 
-
-        /* LAST */
-
-        const last =
+        const rect =
             this.element.getBoundingClientRect();
 
         if (
-            last.width <= 0 ||
-            last.height <= 0
+            rect.width <= 0 ||
+            rect.height <= 0
         ) {
 
             this.cancel();
@@ -171,52 +96,83 @@ export class FlipAnimation {
 
         }
 
+        const lastX =
+            rect.left + rect.width / 2;
 
-        /* INVERT */
+        const lastY =
+            rect.top + rect.height / 2;
 
-        const x = (
-            this.first.left - last.left
-        ) * progress;
+        const dx = lastX - this.first.x;
 
-        const y = (
-            this.first.top - last.top
-        ) * progress;
+        const dy = lastY - this.first.y;
 
-        const scaleX = 1 + (
-            this.first.width / last.width - 1
-        ) * progress;
-
-        const scaleY = 1 + (
-            this.first.height / last.height - 1
-        ) * progress;
+        const distance = Math.hypot(dx, dy);
 
 
-        /* PLAY */
+        /* Spatial Compensation */
+
+        const x = -dx * (1 - p);
+
+        const y = -dy * (1 - p);
+
+
+        /* Size Interpolation */
+
+        const scaleX = (
+
+            this.first.width / rect.width
+
+        ) * (1 - p) + p;
+
+        const scaleY = (
+
+            this.first.height / rect.height
+
+        ) * (1 - p) + p;
+
+
+        /* Velocity-Based Liquid Stretch */
+
+        const speed = Math.max(
+            0,
+            Math.min(1, velocity)
+        );
+
+        const stretch = distance > 2
+
+            ? 1 + STRETCH * speed
+
+            : 1;
+
+        const squash = 1 / stretch;
+
+
+        /* Movement Direction */
+
+        const angle = Math.atan2(
+            dy,
+            dx
+        );
+
+
+        /* Unified Transform */
 
         this.element.style.transform =
 
             `translate3d(${x}px, ${y}px, 0)
+             rotate(${angle}rad)
+             scale(${stretch}, ${squash})
+             rotate(${-angle}rad)
              scale(${scaleX}, ${scaleY})`;
-
-
-        /* Animation completion */
-
-        if (progress <= 0.001) {
-
-            this.finish();
-
-        }
 
     }
 
 
-    /* 6. Finish */
+    /* 5. Finish */
 
     finish() {
 
         this.active = false;
-
-        this.progress = 0;
 
         this.first = null;
 
@@ -231,24 +187,20 @@ export class FlipAnimation {
     }
 
 
-    /* 7. Cancel */
+    /* 6. Cancel */
 
     cancel() {
 
         this.finish();
 
-        this.spring.reset();
-
     }
 
 
-    /* 8. Cleanup */
+    /* 7. Cleanup */
 
     destroy() {
 
         this.cancel();
-
-        this.spring.destroy();
 
     }
 
