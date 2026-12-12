@@ -42,6 +42,7 @@ export class MiniDockIntegration {
         this.visible = false;
 
         this.observer = null;
+       this.resizeObserver = null;
         this.unsubscribe = null;
         this.abortController = null;
 
@@ -108,6 +109,18 @@ export class MiniDockIntegration {
 
         });
 
+       
+       /* Live Desktop Geometry */
+
+this.resizeObserver = new ResizeObserver(
+    () => this.updateExpansion()
+);
+
+this.resizeObserver.observe(
+    this.desktopHost
+);
+
+       
         /* Open Audio Lab */
 
         this.miniPlayer.onOpen = () => {
@@ -170,21 +183,77 @@ export class MiniDockIntegration {
 
     }
 
+   
     /* 3. Desktop Expansion */
 
     updateExpansion() {
 
-        const expanded =
-            this.desktop.matches &&
-            !this.shell.classList.contains(
-                "sidebar-collapsed"
+        if (!this.desktop.matches) {
+
+            this.miniPlayer.setExpansion(0);
+
+            return;
+
+        }
+
+        const style = getComputedStyle(
+            this.desktopHost
+        );
+
+        const compact = parseFloat(
+
+            style.getPropertyValue(
+                "--desktop-sidebar-compact"
+            )
+
+        ) || 52;
+
+        const expanded = parseFloat(
+
+            style.getPropertyValue(
+                "--desktop-sidebar-width"
+            )
+
+        ) || 205;
+
+        const width =
+            this.desktopHost.getBoundingClientRect().width;
+
+        if (!width || expanded <= compact) {
+
+            this.miniPlayer.setExpansion(
+
+                this.shell.classList.contains(
+                    "sidebar-collapsed"
+                ) ? 0 : 1
+
             );
 
+            return;
+
+        }
+
+        const progress = Math.max(
+
+            0,
+
+            Math.min(
+
+                1,
+
+                (width - compact) /
+                (expanded - compact)
+
+            )
+
+        );
+
         this.miniPlayer.setExpansion(
-            expanded ? 1 : 0
+            progress
         );
 
     }
+
 
     /* 4. Visibility Rules */
 
@@ -260,6 +329,10 @@ export class MiniDockIntegration {
         this.abortController?.abort();
 
         this.observer?.disconnect();
+
+       this.resizeObserver?.disconnect();
+       
+       this.resizeObserver = null;
 
         this.unsubscribe?.();
 
