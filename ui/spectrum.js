@@ -24,8 +24,8 @@ export class SpectrumUI {
             this.segmentCount
         );
 
-        this.attack = 45;
-        this.release = 180;
+this.attack = 18;
+this.release = 85;
 
         this.frameId = null;
         this.lastFrame = null;
@@ -348,45 +348,66 @@ export class SpectrumUI {
 
     /* 6. Attack & Release */
 
-    smooth(result, volume, delta) {
+smooth(result, volume, delta) {
 
-        for (
-            let i = 0;
-            i < this.segmentCount;
-            i++
-        ) {
+    for (
+        let i = 0;
+        i < this.segmentCount;
+        i++
+    ) {
 
-            const target = result
+        const raw = result
 
-                ? result.segments[i] *
-                    Math.sqrt(volume)
+            ? result.segments[i]
 
-                : 0;
+            : 0;
 
-            const current = this.values[i];
+        /* Dynamic Noise Gate */
 
-            const duration =
+        const gated = Math.max(
 
-                target > current
+            0,
 
-                    ? this.attack
+            Math.min(
+                1,
+                (raw - .32) / .68
+            )
 
-                    : this.release;
+        );
 
-            const factor =
-                1 - Math.exp(
-                    -delta / duration
-                );
+        /* Dynamic Contrast */
 
-            this.values[i] =
+        const target =
 
-                current +
+            Math.pow(gated, 2.2) *
 
-                (target - current) * factor;
+            Math.sqrt(volume);
 
-        }
+        const current = this.values[i];
+
+        const duration =
+
+            target > current
+
+                ? this.attack
+
+                : this.release;
+
+        const factor =
+
+            1 - Math.exp(
+                -delta / duration
+            );
+
+        this.values[i] =
+
+            current +
+
+            (target - current) * factor;
 
     }
+
+}
 
 
     /* 7. Canvas Resolution */
@@ -463,9 +484,9 @@ export class SpectrumUI {
         const scale =
             Math.min(width, height) / 52;
 
-        const innerRadius = 17 * scale;
+        const innerRadius = 16 * scale;
 
-        const maxLength = 8 * scale;
+const maxLength = 9 * scale;
 
         const accent = getComputedStyle(
             this.miniPlayer.play
@@ -473,7 +494,7 @@ export class SpectrumUI {
 
         ctx.strokeStyle = accent;
 
-        ctx.lineWidth = 1.2 * scale;
+        ctx.lineWidth = .85 * scale;
 
         ctx.lineCap = "round";
 
@@ -496,7 +517,7 @@ export class SpectrumUI {
 
             const length =
 
-                (.8 + value * 7.2) * scale;
+    (.3 + value * 8.7) * scale;
 
             const outerRadius =
 
@@ -512,12 +533,10 @@ export class SpectrumUI {
 
             ctx.globalAlpha =
 
-                Math.min(
-                    1,
-                    value * 2
-                ) *
-
-                (.45 + value * .55);
+    Math.min(
+        1,
+        value * 3
+    );
 
             ctx.beginPath();
 
