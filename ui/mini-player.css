@@ -1145,3 +1145,72 @@
     }
 
 }
+
+
+/* ========================================
+   17. Liquid Reveal Integration
+   ======================================== */
+
+.mini-player-reveal.is-revealing {
+
+    pointer-events: none;
+
+}
+
+@media (max-width: 768px) {
+
+    .workspace-sidebar:has(
+        > .mini-player-reveal:not([hidden])
+    ) {
+
+        height: auto;
+
+        display: flex;
+
+        flex-direction: column;
+
+        border-radius: 24px;
+
+    }
+
+    .workspace-sidebar
+    > .mini-player-reveal {
+
+        margin: 0;
+
+        min-height: 0;
+
+        flex-shrink: 0;
+
+    }
+
+    .workspace-sidebar
+    > .mini-player-reveal[hidden] {
+
+        display: none !important;
+
+    }
+
+    .workspace-sidebar
+    > .workspace-nav {
+
+        flex-shrink: 0;
+
+    }
+
+    body:has(
+        .workspace-sidebar
+        > .mini-player-reveal:not([hidden])
+    ) {
+
+        padding-bottom: calc(
+
+            173px +
+
+            env(safe-area-inset-bottom, 0px)
+
+        );
+
+    }
+
+}
