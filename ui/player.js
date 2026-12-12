@@ -274,22 +274,16 @@ export class PlayerUI {
         this.volume.disabled = !available;
 
 
-        /* Playback Icon */
+       
+/* Playback Icon */
 
-        this.play.querySelector(
-            '[data-player-icon="play"]'
-        ).hidden = state.playing;
+this.play.querySelector(
+    '[data-player-icon="play"]'
+).toggleAttribute("hidden", state.playing);
 
-        this.play.querySelector(
-            '[data-player-icon="pause"]'
-        ).hidden = !state.playing;
-
-        this.play.setAttribute(
-            "aria-label",
-            state.playing
-                ? "Пауза"
-                : "Воспроизвести"
-        );
+this.play.querySelector(
+    '[data-player-icon="pause"]'
+).toggleAttribute("hidden", !state.playing);
 
 
         /* Timeline */
@@ -356,14 +350,14 @@ export class PlayerUI {
 
         const silent =
             state.muted || state.volume === 0;
+       
+this.mute.querySelector(
+    '[data-player-icon="volume"]'
+).toggleAttribute("hidden", silent);
 
-        this.mute.querySelector(
-            '[data-player-icon="volume"]'
-        ).hidden = silent;
-
-        this.mute.querySelector(
-            '[data-player-icon="muted"]'
-        ).hidden = !silent;
+this.mute.querySelector(
+    '[data-player-icon="muted"]'
+).toggleAttribute("hidden", !silent);
 
         this.mute.classList.toggle(
             "is-active",
