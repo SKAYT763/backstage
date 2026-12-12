@@ -882,10 +882,15 @@ miniDock.init();
 
 const spectrumUI = new SpectrumUI(
     spectrumEngine,
-    miniPlayer
+    miniPlayerUI
 );
 
 spectrumUI.init();
+
+console.log(
+    "BACKSTAGE Orbital Spectrum 1.0: Ready"
+);
+
 
 console.log(
     "BACKSTAGE Mini Dock Integration 1.0: Ready"
