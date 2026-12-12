@@ -1625,3 +1625,65 @@
 
 }
 
+
+/* ========================================
+   21. Rounded Orbital Spectrum 1.0
+   ======================================== */
+
+@media (min-width: 769px) {
+
+    .mini-player-orb
+    .mini-radial-spectrum {
+
+        position: absolute;
+
+        inset: 0;
+
+        width: 100%;
+        height: 100%;
+
+        z-index: 1;
+
+        pointer-events: none;
+
+    }
+
+    .mini-player-orb
+    .mini-orb-core {
+
+        z-index: 2;
+
+    }
+
+}
+
+
+/* Spectrum Performance Preferences */
+
+:root[data-glass-performance="lite"]
+.mini-radial-spectrum {
+
+    display: none !important;
+
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    .mini-radial-spectrum {
+
+        display: none !important;
+
+    }
+
+}
+
+
+/* Canvas Visibility */
+
+.mini-radial-spectrum[hidden] {
+
+    display: none !important;
+
+}
+
