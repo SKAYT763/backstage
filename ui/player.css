@@ -1277,3 +1277,145 @@
 
 }
 
+
+/* ========================================
+   21. SMOOTH MORPH GEOMETRY FIX
+   ======================================== */
+
+/* Eliminate residual grid and flex gaps */
+
+.signature-player.is-morph-ready {
+
+    row-gap: 0;
+
+}
+
+
+/* Header spacing */
+
+.signature-player.is-morph-ready
+.player-header {
+
+    margin-bottom: calc(
+        6px + 6px * var(--player-studio)
+    );
+
+}
+
+
+/* Animated studio controls spacing */
+
+.signature-player.is-morph-ready
+.player-controls,
+
+.signature-player.is-morph-ready
+.player-volume {
+
+    margin-top: calc(
+        12px * var(--player-studio)
+    );
+
+    overflow: hidden;
+
+}
+
+
+/* Prevent residual waveform spacing */
+
+.signature-player.is-morph-ready
+.player-timeline.has-waveform
+.player-time {
+
+    margin-top: calc(
+        4px * var(--player-studio)
+    );
+
+}
+
+
+/* Preserve geometry at the end of morph */
+
+.signature-player.is-morph-collapsed
+.player-controls,
+
+.signature-player.is-morph-collapsed
+#waveform {
+
+    display: flex;
+
+    height: 0;
+
+    max-height: 0;
+
+    min-height: 0;
+
+    margin: 0;
+
+    padding: 0;
+
+    overflow: hidden;
+
+    visibility: hidden;
+
+}
+
+
+/* Desktop volume geometry */
+
+@media (min-width: 769px) {
+
+    .signature-player.is-morph-collapsed
+    .player-volume {
+
+        display: flex;
+
+        height: 0;
+
+        max-height: 0;
+
+        min-height: 0;
+
+        margin: 0;
+
+        padding: 0;
+
+        overflow: hidden;
+
+        visibility: hidden;
+
+    }
+
+}
+
+
+/* Mobile volume remains disabled */
+
+@media (max-width: 768px) {
+
+    .signature-player.is-morph-ready
+    .player-volume {
+
+        display: none;
+
+    }
+
+    .signature-player.is-morph-ready
+    .player-header {
+
+        margin-bottom: calc(
+            6px + 4px * var(--player-studio)
+        );
+
+    }
+
+    .signature-player.is-morph-ready
+    .player-controls {
+
+        margin-top: calc(
+            10px * var(--player-studio)
+        );
+
+    }
+
+}
+
