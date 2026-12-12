@@ -513,3 +513,222 @@
     }
 
 }
+
+
+/* ========================================
+   12. PLAYER ICON VISIBILITY FIX
+   ======================================== */
+
+.signature-player [hidden] {
+
+    display: none !important;
+
+}
+
+
+/* ========================================
+   13. SIGNATURE PLAYER REFINEMENT
+   ======================================== */
+
+
+/* Remove Nested Results Surface */
+
+#audioResults {
+
+    background: transparent !important;
+
+    border: none !important;
+
+    box-shadow: none !important;
+
+    backdrop-filter: none !important;
+
+    -webkit-backdrop-filter: none !important;
+
+    padding: 0;
+
+    margin-top: 16px;
+
+}
+
+
+/* Unified Player Surface */
+
+.signature-player,
+:root[data-interface="glass"]
+.signature-player {
+
+    background: transparent;
+
+    border: none;
+
+    box-shadow: none;
+
+    margin: 0;
+
+    padding: 4px 0;
+
+    gap: 12px;
+
+}
+
+
+/* Compact Track Header */
+
+.player-header {
+
+    gap: 12px;
+
+}
+
+.player-artwork {
+
+    width: 46px;
+
+    height: 46px;
+
+    border-radius: 12px;
+
+}
+
+.player-artwork svg {
+
+    width: 29px;
+
+    height: 29px;
+
+}
+
+
+/* Compact Playback Controls */
+
+.player-controls {
+
+    gap: 18px;
+
+}
+
+.player-play {
+
+    width: 48px;
+
+    height: 48px;
+
+}
+
+.player-play svg {
+
+    width: 24px;
+
+    height: 24px;
+
+}
+
+
+/* Compact Timeline */
+
+.player-timeline {
+
+    gap: 0;
+
+}
+
+.player-range {
+
+    height: 24px;
+
+}
+
+
+/* Hide Duplicate Metadata */
+
+#audioStats {
+
+    display: none !important;
+
+}
+
+
+/* Mobile Refinement */
+
+@media (max-width: 768px) {
+
+    .signature-player {
+
+        padding: 2px 0;
+
+        gap: 10px;
+
+    }
+
+    .player-artwork {
+
+        width: 42px;
+
+        height: 42px;
+
+    }
+
+    .player-play {
+
+        width: 46px;
+
+        height: 46px;
+
+    }
+
+}
+
+
+/* ========================================
+   14. DESKTOP PLAYER CONTROL LAYOUT
+   ======================================== */
+
+@media (min-width: 769px) {
+
+    .signature-player {
+
+        display: grid;
+
+        grid-template-columns:
+            minmax(0, 1fr)
+            auto
+            minmax(0, 1fr);
+
+        align-items: center;
+
+        column-gap: 16px;
+
+        row-gap: 12px;
+
+    }
+
+    .player-header,
+    .player-timeline,
+    .player-message,
+    .signature-player #waveform,
+    .signature-player #audioPlayer {
+
+        grid-column: 1 / -1;
+
+    }
+
+    .player-controls {
+
+        grid-column: 2;
+
+    }
+
+    .player-volume {
+
+        grid-column: 3;
+
+        justify-self: end;
+
+        max-width: 180px;
+
+        gap: 8px;
+
+    }
+
+}
