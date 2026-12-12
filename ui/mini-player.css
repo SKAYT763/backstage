@@ -1419,13 +1419,7 @@
 
         );
 
-        border-radius: calc(
-
-            var(--liquid-radius, 34px)
-
-            - 10px * var(--mini-dock-reveal, 0)
-
-        );
+        border-radius: var(--liquid-radius, 34px);
 
         transition: none;
 
