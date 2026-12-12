@@ -8,6 +8,7 @@ import { CreditsUI } from "./ui/credits.js";
    ===================================== */
 
 import { AudioCore } from "./engine/core.js";
+import { SpectrumEngine } from "./engine/spectrum.js";
 import { AudioInspector } from "./engine/inspector.js";
 import { NavigationEngine } from "./ui/navigation.js";
 import { LiquidUI } from "./ui/liquid.js";
@@ -29,6 +30,7 @@ import { MiniDockIntegration } from "./ui/mini-dock.js";
    ===================================== */
 
 const audioCore = new AudioCore();
+const spectrumEngine = new SpectrumEngine();
 
 const audioInspector = new AudioInspector();
 const inspectorUI = new InspectorUI();
@@ -137,6 +139,8 @@ function resetAudio() {
     /* Очистка Audio Core */
 
     audioCore.clear();
+
+   spectrumEngine.clear();
 
 
     /* Очистка Audio Inspector */
@@ -483,6 +487,51 @@ void runAudioInspector(
             buffer === null
         ) {
             return;
+        }
+
+       
+        /* BACKSTAGE Spectrum Engine 1.0 */
+
+        try {
+
+            if (spectrumEngine.load(buffer)) {
+
+                console.log(
+
+                    "BACKSTAGE Spectrum Engine 1.0: Ready",
+
+                    {
+
+                        fftSize:
+                            spectrumEngine.fftSize,
+
+                        segments:
+                            spectrumEngine.segmentCount,
+
+                        sampleRate:
+                            spectrumEngine.sampleRate,
+
+                        channels:
+                            buffer.numberOfChannels
+
+                    }
+
+                );
+
+            }
+
+        } catch (spectrumError) {
+
+            spectrumEngine.clear();
+
+            console.warn(
+
+                "BACKSTAGE Spectrum Engine Error:",
+
+                spectrumError
+
+            );
+
         }
 
        
