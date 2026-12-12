@@ -8,7 +8,7 @@ import { FlipAnimation } from "./flip.js";
 
 const STORAGE_KEY = "backstage.player.mode";
 
-const DURATION = 525;
+const DURATION = 400;
 
 
 export class PlayerMorph {
