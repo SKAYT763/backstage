@@ -806,16 +806,20 @@
             </div>
 
         </div>
-
-
-        <!-- Waveform Engine: Task #062.4 -->
-
-        <canvas id="waveform" hidden></canvas>
-
+        
 
         <!-- Playback Timeline -->
 
         <div class="player-timeline">
+
+            <!-- BACKSTAGE Real Waveform -->
+
+<canvas
+    id="waveform"
+    class="player-waveform"
+    aria-hidden="true"
+    hidden
+></canvas>
 
             <input
                 type="range"
