@@ -835,6 +835,64 @@ const navigation = new NavigationEngine();
 
 navigation.init("audio-lab");
 
+
+/* =====================================
+   BACKSTAGE SECTION TRANSITIONS 1.0
+   ===================================== */
+
+const sectionMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+);
+
+const sectionPanels = document.querySelectorAll(
+    "[data-module-panel]"
+);
+
+const sectionObserver = new MutationObserver(records => {
+
+    if (sectionMotion.matches) return;
+
+    const activatedPanel = records
+        .map(record => record.target)
+        .find(panel =>
+            panel.matches("[data-module-panel]") &&
+            !panel.hidden
+        );
+
+    if (!activatedPanel) return;
+
+    activatedPanel.classList.remove(
+        "backstage-section-enter"
+    );
+
+    /* Перезапускаем анимацию при каждом переходе */
+    void activatedPanel.offsetWidth;
+
+    activatedPanel.classList.add(
+        "backstage-section-enter"
+    );
+
+    activatedPanel.addEventListener(
+        "animationend",
+        () => {
+            activatedPanel.classList.remove(
+                "backstage-section-enter"
+            );
+        },
+        { once: true }
+    );
+
+});
+
+sectionPanels.forEach(panel => {
+
+    sectionObserver.observe(panel, {
+        attributes: true,
+        attributeFilter: ["hidden"]
+    });
+
+});
+
 console.log(
     "BACKSTAGE Navigation Engine:",
     navigation.getState()
