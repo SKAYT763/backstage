@@ -1,8 +1,8 @@
 
 /* ========================================
    BACKSTAGE by SKAYT
-   Reactive Ambient Glow 1.0
-   Mobile Audio Visualization
+   Deep Glass 1.0
+   Signature Mobile Audio Visualization
    ======================================== */
 
 export class AmbientGlowUI {
@@ -20,6 +20,7 @@ export class AmbientGlowUI {
         );
 
         this.layer = null;
+        this.context = null;
 
         this.mobile = window.matchMedia(
             "(max-width: 768px)"
@@ -31,13 +32,30 @@ export class AmbientGlowUI {
 
         this.frameId = null;
         this.lastFrame = null;
-
         this.lastBuffer = null;
 
         this.energy = 0;
         this.bass = 0;
         this.mid = 0;
         this.high = 0;
+
+        this.bassAverage = 0;
+        this.bassInitialized = false;
+        this.beatPulse = 0;
+
+        this.segmentCount = 64;
+
+        this.segments = new Float32Array(
+            this.segmentCount
+        );
+
+        this.deepEnergy = new Float32Array(8);
+
+        this.referencePeak = .65;
+
+        this.accent = "";
+        this.lightSprite = null;
+        this.accentSprite = null;
 
         this.initialized = false;
 
@@ -57,17 +75,26 @@ export class AmbientGlowUI {
 
         if (this.initialized || !this.host) return;
 
-        this.layer = document.createElement("div");
+        this.layer = document.createElement("canvas");
 
         this.layer.className =
             "mobile-ambient-glow";
 
         this.layer.setAttribute(
-            "aria-hidden",
-            "true"
+            "aria-hidden", "true"
         );
 
         this.layer.hidden = true;
+
+        this.context =
+            this.layer.getContext("2d");
+
+        if (!this.context) {
+
+            this.layer = null;
+            return;
+
+        }
 
         this.host.prepend(this.layer);
 
@@ -112,7 +139,9 @@ export class AmbientGlowUI {
                 attributes: true,
                 attributeFilter: [
                     "data-glass-performance",
-                    "data-interface"
+                    "data-interface",
+                    "style",
+                    "class"
                 ]
             }
         );
@@ -226,6 +255,7 @@ export class AmbientGlowUI {
             this.hasEnergy()
         ) {
 
+            this.updatePalette();
             this.start();
 
         } else {
@@ -329,7 +359,7 @@ export class AmbientGlowUI {
             this.reset();
 
             console.warn(
-                "BACKSTAGE Ambient Glow:",
+                "BACKSTAGE Deep Glass:",
                 error
             );
 
@@ -374,9 +404,11 @@ export class AmbientGlowUI {
             ) * gain
             : 0;
 
-        const bass = result
-            ? this.clamp(result.bass) * gain
+        const rawBass = result
+            ? this.clamp(result.bass)
             : 0;
+
+        const bass = rawBass * gain;
 
         const mid = result
             ? this.clamp(result.mid) * gain
@@ -388,57 +420,536 @@ export class AmbientGlowUI {
 
         this.energy = this.approach(
             this.energy, energy,
-            delta, 45, 220
+            delta, 55, 240
         );
 
         this.bass = this.approach(
             this.bass, bass,
-            delta, 30, 150
+            delta, 45, 190
         );
 
         this.mid = this.approach(
             this.mid, mid,
-            delta, 120, 280
+            delta, 100, 240
         );
 
         this.high = this.approach(
             this.high, high,
-            delta, 35, 130
+            delta, 45, 170
         );
+
+
+        /* Bass Transient Detection */
+
+        if (result) {
+
+            if (!this.bassInitialized) {
+
+                this.bassAverage = rawBass;
+                this.bassInitialized = true;
+
+            }
+
+            const transient = this.clamp(
+
+                (rawBass - this.bassAverage)
+                * 4
+
+            );
+
+            this.bassAverage = this.approach(
+                this.bassAverage,
+                rawBass,
+                delta,
+                240,
+                240
+            );
+
+            this.beatPulse = Math.max(
+
+                transient,
+
+                this.beatPulse *
+                Math.exp(-delta / 150)
+
+            );
+
+        } else {
+
+            this.beatPulse *=
+                Math.exp(-delta / 150);
+
+            this.bassInitialized = false;
+
+        }
+
+
+        /* Adaptive Frequency Reference */
+
+        let peak = 0;
+
+        if (result?.segments) {
+
+            for (
+                let i = 0;
+                i < this.segmentCount;
+                i++
+            ) {
+
+                peak = Math.max(
+                    peak,
+                    this.clamp(result.segments[i])
+                );
+
+            }
+
+        }
+
+        this.referencePeak = this.approach(
+
+            this.referencePeak,
+
+            Math.max(.35, peak),
+
+            delta,
+
+            120,
+
+            1800
+
+        );
+
+
+        /* Independent Frequency Smoothing */
+
+        for (
+            let i = 0;
+            i < this.segmentCount;
+            i++
+        ) {
+
+            let target = 0;
+
+            if (result?.segments) {
+
+                const left =
+                    Math.max(0, i - 1);
+
+                const right =
+                    Math.min(
+                        this.segmentCount - 1,
+                        i + 1
+                    );
+
+                const spatial =
+
+                    this.clamp(
+                        result.segments[left]
+                    ) * .2 +
+
+                    this.clamp(
+                        result.segments[i]
+                    ) * .6 +
+
+                    this.clamp(
+                        result.segments[right]
+                    ) * .2;
+
+                target = Math.pow(
+
+                    this.clamp(
+                        spatial /
+                        this.referencePeak
+                    ),
+
+                    1.3
+
+                );
+
+            }
+
+            this.segments[i] = this.approach(
+
+                this.segments[i],
+
+                target,
+
+                delta,
+
+                65,
+
+                210
+
+            );
+
+        }
+
+
+        /* Slow Deep Layer */
+
+        for (let i = 0; i < 8; i++) {
+
+            const index = Math.round(
+
+                i * 19 / 7
+
+            );
+
+            const target = result
+                ? this.segments[index] * .4
+                    + this.bass * .6
+                : 0;
+
+            this.deepEnergy[i] = this.approach(
+
+                this.deepEnergy[i],
+
+                target,
+
+                delta,
+
+                160,
+
+                380
+
+            );
+
+        }
 
     }
 
 
-    /* 7. Ambient Renderer */
+    /* 7. Theme Palette & Light Sprites */
+
+    updatePalette() {
+
+        const accent = getComputedStyle(
+            this.host
+        ).getPropertyValue(
+            "--accent"
+        ).trim() || "#A78BFA";
+
+        if (
+            accent === this.accent &&
+            this.accentSprite &&
+            this.lightSprite
+        ) return;
+
+        this.accent = accent;
+
+        this.accentSprite =
+            this.createSprite(accent, false);
+
+        this.lightSprite =
+            this.createSprite(accent, true);
+
+    }
+
+    createSprite(color, light) {
+
+        const sprite =
+            document.createElement("canvas");
+
+        sprite.width = 128;
+        sprite.height = 128;
+
+        const context =
+            sprite.getContext("2d");
+
+        const gradient =
+            context.createRadialGradient(
+                64, 64, 0,
+                64, 64, 64
+            );
+
+        gradient.addColorStop(0, color);
+        gradient.addColorStop(1, color);
+
+        context.fillStyle = gradient;
+
+        context.fillRect(0, 0, 128, 128);
+
+        if (light) {
+
+            context.fillStyle =
+                "rgba(255,255,255,.32)";
+
+            context.fillRect(
+                0, 0, 128, 128
+            );
+
+        }
+
+        context.globalCompositeOperation =
+            "destination-in";
+
+        const mask =
+            context.createRadialGradient(
+                64, 64, 0,
+                64, 64, 64
+            );
+
+        mask.addColorStop(
+            0, "rgba(0,0,0,1)"
+        );
+
+        mask.addColorStop(
+            .32, "rgba(0,0,0,.55)"
+        );
+
+        mask.addColorStop(
+            .7, "rgba(0,0,0,.12)"
+        );
+
+        mask.addColorStop(
+            1, "rgba(0,0,0,0)"
+        );
+
+        context.fillStyle = mask;
+
+        context.fillRect(
+            0, 0, 128, 128
+        );
+
+        return sprite;
+
+    }
+
+
+    /* 8. Canvas Resolution */
+
+    resizeCanvas() {
+
+        const width =
+            this.layer.clientWidth;
+
+        const height =
+            this.layer.clientHeight;
+
+        if (!width || !height) return null;
+
+        const ratio = Math.min(
+
+            window.devicePixelRatio || 1,
+
+            1.5
+
+        );
+
+        const pixelWidth = Math.max(
+            1,
+            Math.round(width * ratio)
+        );
+
+        const pixelHeight = Math.max(
+            1,
+            Math.round(height * ratio)
+        );
+
+        if (
+            this.layer.width !== pixelWidth ||
+            this.layer.height !== pixelHeight
+        ) {
+
+            this.layer.width = pixelWidth;
+            this.layer.height = pixelHeight;
+
+        }
+
+        this.context.setTransform(
+
+            pixelWidth / width,
+            0,
+            0,
+            pixelHeight / height,
+            0,
+            0
+
+        );
+
+        return { width, height };
+
+    }
+
+
+    /* 9. Soft Light Primitive */
+
+    drawGlow(x, y, rx, ry, alpha, angle = 0, light = false) {
+
+        if (alpha < .001) return;
+
+        const context = this.context;
+
+        const sprite = light
+            ? this.lightSprite
+            : this.accentSprite;
+
+        if (!sprite) return;
+
+        context.save();
+
+        context.translate(x, y);
+        context.rotate(angle);
+
+        context.globalAlpha =
+            this.clamp(alpha);
+
+        context.drawImage(
+
+            sprite,
+
+            -rx,
+
+            -ry,
+
+            rx * 2,
+
+            ry * 2
+
+        );
+
+        context.restore();
+
+    }
+
+
+    /* 10. Deep Glass Renderer */
 
     render() {
 
-        const style = this.layer.style;
+        const size = this.resizeCanvas();
 
-        style.setProperty(
-            "--glow-energy",
-            this.energy.toFixed(4)
+        if (!size) return;
+
+        const { width, height } = size;
+
+        const context = this.context;
+
+        context.clearRect(
+            0, 0, width, height
         );
 
-        style.setProperty(
-            "--glow-bass",
-            this.bass.toFixed(4)
-        );
+        const scale = width / 345;
 
-        style.setProperty(
-            "--glow-mid",
-            this.mid.toFixed(4)
-        );
+        const e = this.energy;
 
-        style.setProperty(
-            "--glow-high",
-            this.high.toFixed(4)
-        );
+        const beat =
+            this.beatPulse * .65;
+
+        const strength = 1;
+
+
+        /* Layer A — Deep Light */
+
+        for (let i = 0; i < 8; i++) {
+
+            const v =
+                this.deepEnergy[i];
+
+            this.drawGlow(
+
+                width * (i + .5) / 8,
+
+                24 + Math.sin(i * 1.8) * 12,
+
+                (28 + e * (
+                    v * 12 + beat * 14
+                )) * scale,
+
+                20 + e * (
+                    v * 17 + beat * 16
+                ),
+
+                e * strength * (
+                    v * .075 + beat * .065
+                ),
+
+                Math.sin(i) * .35
+
+            );
+
+        }
+
+
+        /* Layer B — Silk Light */
+
+        for (let i = 0; i < 24; i++) {
+
+            const index = Math.round(
+
+                i * (this.segmentCount - 1) / 23
+
+            );
+
+            const v =
+                this.segments[index];
+
+            this.drawGlow(
+
+                width * (i + .5) / 24,
+
+                5,
+
+                (7 + v * 6) * scale,
+
+                17 + e * (
+                    v * 39 + beat * 13
+                ),
+
+                e * strength * (
+                    v * .105 + beat * .045
+                ),
+
+                Math.sin(i * .8) * .12,
+
+                i % 5 === 0
+
+            );
+
+        }
+
+
+        /* Layer C — Glass Reflection */
+
+        for (let i = 0; i < 28; i++) {
+
+            const index = Math.round(
+
+                i * (this.segmentCount - 1) / 27
+
+            );
+
+            const v =
+                this.segments[index];
+
+            this.drawGlow(
+
+                width * (i + .5) / 28,
+
+                0,
+
+                13 * scale,
+
+                4 + e * (
+                    v * 3 + beat * 6
+                ),
+
+                e * strength * (
+                    v * .06 + beat * .08
+                ),
+
+                0,
+
+                true
+
+            );
+
+        }
 
     }
 
 
-    /* 8. Reset */
+    /* 11. Reset */
 
     reset() {
 
@@ -447,9 +958,29 @@ export class AmbientGlowUI {
         this.mid = 0;
         this.high = 0;
 
-        if (this.layer) {
+        this.bassAverage = 0;
+        this.bassInitialized = false;
+        this.beatPulse = 0;
 
-            this.render();
+        this.referencePeak = .65;
+
+        this.segments.fill(0);
+        this.deepEnergy.fill(0);
+
+        if (this.layer && this.context) {
+
+            this.context.setTransform(
+                1, 0, 0, 1, 0, 0
+            );
+
+            this.context.clearRect(
+
+                0,
+                0,
+                this.layer.width,
+                this.layer.height
+
+            );
 
             this.layer.hidden = true;
 
@@ -458,7 +989,7 @@ export class AmbientGlowUI {
     }
 
 
-    /* 9. Cleanup */
+    /* 12. Cleanup */
 
     destroy() {
 
@@ -472,6 +1003,12 @@ export class AmbientGlowUI {
         this.layer?.remove();
 
         this.layer = null;
+        this.context = null;
+
+        this.accentSprite = null;
+        this.lightSprite = null;
+        this.accent = "";
+
         this.abortController = null;
         this.observer = null;
         this.unsubscribe = null;
