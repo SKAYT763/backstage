@@ -897,8 +897,8 @@ export class AmbientGlowUI {
                 ),
 
                 e * strength * (
-                    v * .105 + beat * .045
-                ),
+    v * .13125 + beat * .05625
+),
 
                 Math.sin(i * .8) * .12,
 
@@ -935,8 +935,8 @@ export class AmbientGlowUI {
                 ),
 
                 e * strength * (
-                    v * .06 + beat * .08
-                ),
+    v * .12 + beat * .16
+),
 
                 0,
 
