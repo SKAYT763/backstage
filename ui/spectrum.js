@@ -1,8 +1,8 @@
 
 /* ========================================
    BACKSTAGE by SKAYT
-   Spectrum UI 1.0
-   Rounded Orbital Renderer
+   Spectrum UI 2.0
+   Contained Orbital Renderer
    ======================================== */
 
 export class SpectrumUI {
@@ -24,36 +24,29 @@ export class SpectrumUI {
             this.segmentCount
         );
 
-   
-/* Orbital Spring Physics */
+        /* Orbital Spring Physics */
 
-this.velocities = new Float32Array(
-    this.segmentCount
-);
+        this.velocities = new Float32Array(
+            this.segmentCount
+        );
 
-this.stiffness = 650;
+        this.stiffness = 650;
+        this.damping = 38;
+        this.physicsStep = .004;
 
-this.damping = 38;
+        this.attack = 25;
+        this.release = 100;
 
-this.physicsStep = .004;
+        /* Adaptive Spectrum Dynamics */
 
+        this.referencePeak = .65;
+        this.orbitEnergy = 0;
 
-this.attack = 25;
-this.release = 100;
+        /* Contained Orbital Dynamics V2 */
 
-       
-       /* Adaptive Spectrum Dynamics */
-
-this.referencePeak = .65;
-
-this.orbitEnergy = 0;
-       
-
-       /* Contained Orbital Dynamics V2 */
-
-this.bassAverage = 0;
-this.bassInitialized = false;
-this.beatPulse = 0;
+        this.bassAverage = 0;
+        this.bassInitialized = false;
+        this.beatPulse = 0;
 
         this.frameId = null;
         this.lastFrame = null;
@@ -206,21 +199,21 @@ this.beatPulse = 0;
 
     hasEnergy() {
 
-    return (
+        return (
 
-        this.orbitEnergy > .002 ||
+            this.orbitEnergy > .002 ||
 
-        this.values.some(
-            value => value > .002
-        ) ||
+            this.values.some(
+                value => value > .002
+            ) ||
 
-        this.velocities.some(
-            value => Math.abs(value) > .01
-        )
+            this.velocities.some(
+                value => Math.abs(value) > .01
+            )
 
-    );
+        );
 
-}
+    }
 
 
     /* 4. Lifecycle Synchronization */
@@ -384,290 +377,218 @@ this.beatPulse = 0;
     }
 
 
-    /* 6. Adaptive Attack & Release */
+    /* 6. Adaptive Orbital Dynamics */
 
-integrateSpring(index, target, delta) {
+    integrateSpring(index, target, delta) {
 
-    let position = this.values[index];
+        let position = this.values[index];
 
-    let velocity = this.velocities[index];
+        let velocity = this.velocities[index];
 
-    const duration = Math.min(
-        .05,
-        Math.max(0, delta / 1000)
-    );
+        const duration = Math.min(
+            .05,
+            Math.max(0, delta / 1000)
+        );
 
-    const steps = Math.max(
+        const steps = Math.max(
 
-        1,
+            1,
 
-        Math.ceil(
-            duration / this.physicsStep
-        )
-
-    );
-
-    const dt = duration / steps;
-
-    for (let step = 0; step < steps; step++) {
-
-        const force =
-
-            this.stiffness *
-            (target - position);
-
-        const resistance =
-
-            this.damping * velocity;
-
-        const acceleration =
-
-            force - resistance;
-
-        velocity += acceleration * dt;
-
-        position += velocity * dt;
-
-        if (position < 0) {
-
-            position = 0;
-
-            velocity = Math.max(
-                0,
-                velocity
-            );
-
-        }
-
-        if (position > 1) {
-
-            position = 1;
-
-            velocity = Math.min(
-                0,
-                velocity
-            );
-
-        }
-
-    }
-
-    this.values[index] = position;
-
-    this.velocities[index] = velocity;
-
-}
-   
-smooth(result, volume, delta) {
-
-    const clamp = value =>
-        Math.max(0, Math.min(1, value));
-
-    const peak = result
-        ? Math.max(...result.segments)
-        : 0;
-
-    /* Adaptive Sensitivity */
-
-    if (result) {
-
-        const reference = Math.max(.35, peak);
-
-        const duration =
-            reference > this.referencePeak
-                ? 120
-                : 1800;
-
-        this.referencePeak +=
-            (reference - this.referencePeak) *
-            (1 - Math.exp(-delta / duration));
-
-    }
-
-    /* Global Energy */
-
-    const gain = Math.sqrt(clamp(volume));
-
-    const energy = result
-        ? clamp((result.energy - .03) / .85) * gain
-        : 0;
-
-    this.orbitEnergy +=
-        (energy - this.orbitEnergy) *
-        (1 - Math.exp(
-            -delta / (
-                energy > this.orbitEnergy
-                    ? 20
-                    : 140
+            Math.ceil(
+                duration / this.physicsStep
             )
-        ));
 
-    /* Bass Transient Response */
+        );
 
-    if (result) {
+        const dt = duration / steps;
 
-        const bass = clamp(result.bass);
+        for (let step = 0; step < steps; step++) {
 
-        if (!this.bassInitialized) {
+            const force =
 
-            this.bassAverage = bass;
-            this.bassInitialized = true;
+                this.stiffness *
+                (target - position);
+
+            const resistance =
+
+                this.damping * velocity;
+
+            const acceleration =
+
+                force - resistance;
+
+            velocity += acceleration * dt;
+
+            position += velocity * dt;
+
+            if (position < 0) {
+
+                position = 0;
+
+                velocity = Math.max(
+                    0,
+                    velocity
+                );
+
+            }
+
+            if (position > 1) {
+
+                position = 1;
+
+                velocity = Math.min(
+                    0,
+                    velocity
+                );
+
+            }
 
         }
 
-        const transient = clamp(
-            (bass - this.bassAverage) * 4
-        );
+        this.values[index] = position;
 
-        this.bassAverage +=
-            (bass - this.bassAverage) *
-            (1 - Math.exp(-delta / 220));
-
-        this.beatPulse = Math.max(
-            transient,
-            this.beatPulse *
-            Math.exp(-delta / 110)
-        );
-
-    } else {
-
-        this.beatPulse *=
-            Math.exp(-delta / 110);
-
-        this.bassInitialized = false;
+        this.velocities[index] = velocity;
 
     }
 
-    /* Spatial Segment Dynamics */
+    smooth(result, volume, delta) {
 
-    const count = this.segmentCount;
+        const clamp = value =>
+            Math.max(0, Math.min(1, value));
 
-    for (let i = 0; i < count; i++) {
+        const peak = result
+            ? Math.max(...result.segments)
+            : 0;
 
-        let target = 0;
+        /* Adaptive Sensitivity */
 
         if (result) {
 
-            const segments = result.segments;
+            const reference = Math.max(.35, peak);
 
-            const previous =
-                segments[(i + count - 1) % count];
+            const duration =
+                reference > this.referencePeak
+                    ? 120
+                    : 1800;
 
-            const current = segments[i];
-
-            const next =
-                segments[(i + 1) % count];
-
-            const spatial =
-
-                previous * .2 +
-
-                current * .6 +
-
-                next * .2;
-
-            const normalized = clamp(
-                spatial / this.referencePeak
-            );
-
-            const frequency =
-                Math.pow(normalized, .8);
-
-            target = clamp(
-
-                frequency *
-                Math.sqrt(energy) +
-
-                frequency *
-                this.beatPulse * .35 * gain
-
-            );
+            this.referencePeak +=
+                (reference - this.referencePeak) *
+                (1 - Math.exp(-delta / duration));
 
         }
 
-        this.integrateSpring(
-            i,
-            target,
-            delta
-        );
+        /* Global Energy */
 
-    }
+        const gain = Math.sqrt(clamp(volume));
 
-}
-
-
-        /* Global Energy Envelope */
-
-        const targetEnergy = result
-
-            ? Math.max(
-                0,
-                Math.min(
-                    1,
-                    (result.energy - .08) / .82
-                )
-            ) * Math.sqrt(volume)
-
+        const energy = result
+            ? clamp((result.energy - .03) / .85) * gain
             : 0;
 
-        const energyDuration =
-
-            targetEnergy > this.orbitEnergy
-
-                ? 25
-
-                : 100;
-
         this.orbitEnergy +=
-
-            (targetEnergy - this.orbitEnergy) *
-
+            (energy - this.orbitEnergy) *
             (1 - Math.exp(
-                -delta / energyDuration
+                -delta / (
+                    energy > this.orbitEnergy
+                        ? 20
+                        : 140
+                )
             ));
 
-        /* Individual Segment Dynamics */
+        /* Bass Transient Response */
 
-        for (
-            let i = 0;
-            i < this.segmentCount;
-            i++
-        ) {
+        if (result) {
 
-            const raw = result
+            const bass = clamp(result.bass);
 
-                ? result.segments[i]
+            if (!this.bassInitialized) {
 
-                : 0;
+                this.bassAverage = bass;
+                this.bassInitialized = true;
 
-            const normalized = Math.max(
+            }
 
-                0,
-
-                Math.min(
-                    1,
-                    raw / this.referencePeak
-                )
-
+            const transient = clamp(
+                (bass - this.bassAverage) * 4
             );
 
-            const target =
+            this.bassAverage +=
+                (bass - this.bassAverage) *
+                (1 - Math.exp(-delta / 220));
 
-                Math.pow(normalized, 1.2) *
+            this.beatPulse = Math.max(
+                transient,
+                this.beatPulse *
+                Math.exp(-delta / 110)
+            );
 
-                targetEnergy;
+        } else {
+
+            this.beatPulse *=
+                Math.exp(-delta / 110);
+
+            this.bassInitialized = false;
+
+        }
+
+        /* Spatial Segment Dynamics */
+
+        const count = this.segmentCount;
+
+        for (let i = 0; i < count; i++) {
+
+            let target = 0;
+
+            if (result) {
+
+                const segments = result.segments;
+
+                const previous =
+                    segments[(i + count - 1) % count];
+
+                const current = segments[i];
+
+                const next =
+                    segments[(i + 1) % count];
+
+                const spatial =
+
+                    previous * .2 +
+
+                    current * .6 +
+
+                    next * .2;
+
+                const normalized = clamp(
+                    spatial / this.referencePeak
+                );
+
+                const frequency =
+                    Math.pow(normalized, .8);
+
+                target = clamp(
+
+                    frequency *
+                    Math.sqrt(energy) +
+
+                    frequency *
+                    this.beatPulse * .35 * gain
+
+                );
+
+            }
 
             this.integrateSpring(
-    i,
-    target,
-    delta
-);
+                i,
+                target,
+                delta
+            );
 
         }
 
     }
 
-   
+
     /* 7. Canvas Resolution */
 
     resizeCanvas() {
@@ -718,129 +639,129 @@ smooth(result, volume, delta) {
 
     }
 
-    
-    /* 8. Adaptive Orbital Renderer */
 
-draw() {
+    /* 8. Contained Orbital Renderer */
 
-    const size = this.resizeCanvas();
+    draw() {
 
-    if (!size) return;
+        const size = this.resizeCanvas();
 
-    const ctx = this.context;
+        if (!size) return;
 
-    const { width, height } = size;
+        const ctx = this.context;
 
-    ctx.clearRect(0, 0, width, height);
+        const { width, height } = size;
 
-    const centerX = width / 2;
-    const centerY = height / 2;
+        ctx.clearRect(0, 0, width, height);
 
-    const scale =
-        Math.min(width, height) / 52;
+        const centerX = width / 2;
+        const centerY = height / 2;
 
-    /* Strict Orbital Boundaries */
+        const scale =
+            Math.min(width, height) / 52;
 
-    const innerRadius = 16 * scale;
-    const outerLimit = 24.5 * scale;
+        /* Strict Orbital Boundaries */
 
-    const maxLength =
-        outerLimit - innerRadius;
+        const innerRadius = 16 * scale;
+        const outerLimit = 24.5 * scale;
 
-    const accent = getComputedStyle(
-        this.miniPlayer.play
-    ).color;
+        const maxLength =
+            outerLimit - innerRadius;
 
-    ctx.strokeStyle = accent;
+        const accent = getComputedStyle(
+            this.miniPlayer.play
+        ).color;
 
-    ctx.lineWidth = 1 * scale;
+        ctx.strokeStyle = accent;
 
-    ctx.lineCap = "round";
+        ctx.lineWidth = 1 * scale;
 
-    /* Unified Orbit Opacity */
+        ctx.lineCap = "round";
 
-    ctx.globalAlpha = Math.min(
-        1,
-        this.orbitEnergy * 2.5
-    );
+        /* Unified Orbit Opacity */
 
-    ctx.beginPath();
-
-    for (
-        let i = 0;
-        i < this.segmentCount;
-        i++
-    ) {
-
-        const value = this.values[i];
-
-        const angle =
-
-            i * Math.PI * 2 /
-            this.segmentCount -
-
-            Math.PI / 2;
-
-        const length = Math.min(
-
-            maxLength,
-
-            (
-                .5 * this.orbitEnergy +
-
-                value * 8
-            ) * scale
-
+        ctx.globalAlpha = Math.min(
+            1,
+            this.orbitEnergy * 2.5
         );
 
-        if (length < .02) continue;
+        ctx.beginPath();
 
-        const outerRadius =
-            innerRadius + length;
+        for (
+            let i = 0;
+            i < this.segmentCount;
+            i++
+        ) {
 
-        const cos = Math.cos(angle);
-        const sin = Math.sin(angle);
+            const value = this.values[i];
 
-        ctx.moveTo(
+            const angle =
 
-            centerX + cos * innerRadius,
+                i * Math.PI * 2 /
+                this.segmentCount -
 
-            centerY + sin * innerRadius
+                Math.PI / 2;
 
-        );
+            const length = Math.min(
 
-        ctx.lineTo(
+                maxLength,
 
-            centerX + cos * outerRadius,
+                (
+                    .5 * this.orbitEnergy +
 
-            centerY + sin * outerRadius
+                    value * 8
+                ) * scale
 
-        );
+            );
+
+            if (length < .02) continue;
+
+            const outerRadius =
+                innerRadius + length;
+
+            const cos = Math.cos(angle);
+            const sin = Math.sin(angle);
+
+            ctx.moveTo(
+
+                centerX + cos * innerRadius,
+
+                centerY + sin * innerRadius
+
+            );
+
+            ctx.lineTo(
+
+                centerX + cos * outerRadius,
+
+                centerY + sin * outerRadius
+
+            );
+
+        }
+
+        ctx.stroke();
+
+        ctx.globalAlpha = 1;
 
     }
 
-    ctx.stroke();
 
-    ctx.globalAlpha = 1;
-
-}
-
-   
     /* 9. Reset */
 
     reset() {
 
         this.values.fill(0);
 
-       this.velocities.fill(0);
-       
-       this.referencePeak = .65;
+        this.velocities.fill(0);
 
-this.orbitEnergy = 0;
+        this.referencePeak = .65;
 
-       this.bassAverage = 0;
-this.bassInitialized = false;
-this.beatPulse = 0;
+        this.orbitEnergy = 0;
+
+        this.bassAverage = 0;
+        this.bassInitialized = false;
+        this.beatPulse = 0;
 
         if (this.context) {
 
