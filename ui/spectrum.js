@@ -591,53 +591,71 @@ export class SpectrumUI {
 
     /* 7. Canvas Resolution */
 
-    resizeCanvas() {
+resizeCanvas() {
 
-        const width =
-            this.canvas.clientWidth;
+    const rect =
+        this.canvas.getBoundingClientRect();
 
-        const height =
-            this.canvas.clientHeight;
-
-        if (!width || !height) {
-
-            return null;
-
-        }
-
-        const ratio = Math.min(
-            window.devicePixelRatio || 1,
-            2
+    const width =
+        parseFloat(
+            getComputedStyle(this.canvas).width
         );
 
-        const pixelWidth =
-            Math.round(width * ratio);
-
-        const pixelHeight =
-            Math.round(height * ratio);
-
-        if (
-
-            this.canvas.width !== pixelWidth ||
-
-            this.canvas.height !== pixelHeight
-
-        ) {
-
-            this.canvas.width = pixelWidth;
-            this.canvas.height = pixelHeight;
-
-        }
-
-        this.context.setTransform(
-            ratio, 0,
-            0, ratio,
-            0, 0
+    const height =
+        parseFloat(
+            getComputedStyle(this.canvas).height
         );
 
-        return { width, height };
+    if (
+        !width ||
+        !height ||
+        !rect.width ||
+        !rect.height
+    ) {
+
+        return null;
 
     }
+
+    const ratio = Math.min(
+        window.devicePixelRatio || 1,
+        2
+    );
+
+    const pixelWidth =
+        Math.max(1, Math.round(width * ratio));
+
+    const pixelHeight =
+        Math.max(1, Math.round(height * ratio));
+
+    if (
+
+        this.canvas.width !== pixelWidth ||
+
+        this.canvas.height !== pixelHeight
+
+    ) {
+
+        this.canvas.width = pixelWidth;
+        this.canvas.height = pixelHeight;
+
+    }
+
+    /* Exact Subpixel Scaling */
+
+    this.context.setTransform(
+
+        pixelWidth / width, 0,
+
+        0, pixelHeight / height,
+
+        0, 0
+
+    );
+
+    return { width, height };
+
+}
 
 
     /* 8. Contained Orbital Renderer */
