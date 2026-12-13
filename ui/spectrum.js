@@ -47,6 +47,13 @@ this.release = 100;
 this.referencePeak = .65;
 
 this.orbitEnergy = 0;
+       
+
+       /* Contained Orbital Dynamics V2 */
+
+this.bassAverage = 0;
+this.bassInitialized = false;
+this.beatPulse = 0;
 
         this.frameId = null;
         this.lastFrame = null;
@@ -451,44 +458,143 @@ integrateSpring(index, target, delta) {
 
 }
    
-    smooth(result, volume, delta) {
+smooth(result, volume, delta) {
 
-        const peak = result
+    const clamp = value =>
+        Math.max(0, Math.min(1, value));
 
-            ? Math.max(...result.segments)
+    const peak = result
+        ? Math.max(...result.segments)
+        : 0;
 
-            : 0;
+    /* Adaptive Sensitivity */
 
-        /* Adaptive Reference Level */
+    if (result) {
+
+        const reference = Math.max(.35, peak);
+
+        const duration =
+            reference > this.referencePeak
+                ? 120
+                : 1800;
+
+        this.referencePeak +=
+            (reference - this.referencePeak) *
+            (1 - Math.exp(-delta / duration));
+
+    }
+
+    /* Global Energy */
+
+    const gain = Math.sqrt(clamp(volume));
+
+    const energy = result
+        ? clamp((result.energy - .03) / .85) * gain
+        : 0;
+
+    this.orbitEnergy +=
+        (energy - this.orbitEnergy) *
+        (1 - Math.exp(
+            -delta / (
+                energy > this.orbitEnergy
+                    ? 20
+                    : 140
+            )
+        ));
+
+    /* Bass Transient Response */
+
+    if (result) {
+
+        const bass = clamp(result.bass);
+
+        if (!this.bassInitialized) {
+
+            this.bassAverage = bass;
+            this.bassInitialized = true;
+
+        }
+
+        const transient = clamp(
+            (bass - this.bassAverage) * 4
+        );
+
+        this.bassAverage +=
+            (bass - this.bassAverage) *
+            (1 - Math.exp(-delta / 220));
+
+        this.beatPulse = Math.max(
+            transient,
+            this.beatPulse *
+            Math.exp(-delta / 110)
+        );
+
+    } else {
+
+        this.beatPulse *=
+            Math.exp(-delta / 110);
+
+        this.bassInitialized = false;
+
+    }
+
+    /* Spatial Segment Dynamics */
+
+    const count = this.segmentCount;
+
+    for (let i = 0; i < count; i++) {
+
+        let target = 0;
 
         if (result) {
 
-            const reference = Math.max(
-                .45,
-                peak
+            const segments = result.segments;
+
+            const previous =
+                segments[(i + count - 1) % count];
+
+            const current = segments[i];
+
+            const next =
+                segments[(i + 1) % count];
+
+            const spatial =
+
+                previous * .2 +
+
+                current * .6 +
+
+                next * .2;
+
+            const normalized = clamp(
+                spatial / this.referencePeak
             );
 
-            const referenceDuration =
+            const frequency =
+                Math.pow(normalized, .8);
 
-                reference > this.referencePeak
+            target = clamp(
 
-                    ? 150
+                frequency *
+                Math.sqrt(energy) +
 
-                    : 1500;
+                frequency *
+                this.beatPulse * .35 * gain
 
-            const referenceFactor =
-
-                1 - Math.exp(
-                    -delta / referenceDuration
-                );
-
-            this.referencePeak +=
-
-                (reference - this.referencePeak) *
-
-                referenceFactor;
+            );
 
         }
+
+        this.integrateSpring(
+            i,
+            target,
+            delta
+        );
+
+    }
+
+}
+
 
         /* Global Energy Envelope */
 
@@ -615,112 +721,109 @@ integrateSpring(index, target, delta) {
     
     /* 8. Adaptive Orbital Renderer */
 
-    draw() {
+draw() {
 
-        const size = this.resizeCanvas();
+    const size = this.resizeCanvas();
 
-        if (!size) return;
+    if (!size) return;
 
-        const ctx = this.context;
+    const ctx = this.context;
 
-        const { width, height } = size;
+    const { width, height } = size;
 
-        ctx.clearRect(
-            0, 0,
-            width, height
+    ctx.clearRect(0, 0, width, height);
+
+    const centerX = width / 2;
+    const centerY = height / 2;
+
+    const scale =
+        Math.min(width, height) / 52;
+
+    /* Strict Orbital Boundaries */
+
+    const innerRadius = 16 * scale;
+    const outerLimit = 24.5 * scale;
+
+    const maxLength =
+        outerLimit - innerRadius;
+
+    const accent = getComputedStyle(
+        this.miniPlayer.play
+    ).color;
+
+    ctx.strokeStyle = accent;
+
+    ctx.lineWidth = 1 * scale;
+
+    ctx.lineCap = "round";
+
+    /* Unified Orbit Opacity */
+
+    ctx.globalAlpha = Math.min(
+        1,
+        this.orbitEnergy * 2.5
+    );
+
+    ctx.beginPath();
+
+    for (
+        let i = 0;
+        i < this.segmentCount;
+        i++
+    ) {
+
+        const value = this.values[i];
+
+        const angle =
+
+            i * Math.PI * 2 /
+            this.segmentCount -
+
+            Math.PI / 2;
+
+        const length = Math.min(
+
+            maxLength,
+
+            (
+                .5 * this.orbitEnergy +
+
+                value * 8
+            ) * scale
+
         );
 
-        const centerX = width / 2;
-        const centerY = height / 2;
+        if (length < .02) continue;
 
-        const scale =
-            Math.min(width, height) / 52;
+        const outerRadius =
+            innerRadius + length;
 
-        const innerRadius = 16 * scale;
+        const cos = Math.cos(angle);
+        const sin = Math.sin(angle);
 
-        const maxLength = 9 * scale;
+        ctx.moveTo(
 
-        const accent = getComputedStyle(
-            this.miniPlayer.play
-        ).color;
+            centerX + cos * innerRadius,
 
-        ctx.strokeStyle = accent;
+            centerY + sin * innerRadius
 
-        ctx.lineWidth = .9 * scale;
+        );
 
-        ctx.lineCap = "round";
+        ctx.lineTo(
 
-        for (
-            let i = 0;
-            i < this.segmentCount;
-            i++
-        ) {
+            centerX + cos * outerRadius,
 
-            const value = this.values[i];
+            centerY + sin * outerRadius
 
-            const angle =
-
-                i * Math.PI * 2 /
-                this.segmentCount -
-
-                Math.PI / 2;
-
-            const length = Math.min(
-
-                maxLength,
-
-                (
-                    .9 * this.orbitEnergy +
-
-                    value * 8.1
-                ) * scale
-
-            );
-
-            if (length < .02) continue;
-
-            const outerRadius =
-
-                innerRadius + length;
-
-            const cos = Math.cos(angle);
-            const sin = Math.sin(angle);
-
-            ctx.globalAlpha = Math.min(
-
-                1,
-
-                this.orbitEnergy * .55 +
-
-                value * .65
-
-            );
-
-            ctx.beginPath();
-
-            ctx.moveTo(
-
-                centerX + cos * innerRadius,
-
-                centerY + sin * innerRadius
-
-            );
-
-            ctx.lineTo(
-
-                centerX + cos * outerRadius,
-
-                centerY + sin * outerRadius
-
-            );
-
-            ctx.stroke();
-
-        }
-
-        ctx.globalAlpha = 1;
+        );
 
     }
+
+    ctx.stroke();
+
+    ctx.globalAlpha = 1;
+
+}
 
    
     /* 9. Reset */
@@ -734,6 +837,10 @@ integrateSpring(index, target, delta) {
        this.referencePeak = .65;
 
 this.orbitEnergy = 0;
+
+       this.bassAverage = 0;
+this.bassInitialized = false;
+this.beatPulse = 0;
 
         if (this.context) {
 
