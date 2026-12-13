@@ -23,6 +23,7 @@ import { WaveformUI } from "./ui/waveform.js";
 import { PlayerMorph } from "./ui/player-morph.js";
 import { MiniPlayerUI } from "./ui/mini-player.js";
 import { SpectrumUI } from "./ui/spectrum.js";
+import { AmbientGlowUI } from "./ui/ambient-glow.js";
 import { MiniDockIntegration } from "./ui/mini-dock.js";
 
 
@@ -894,6 +895,25 @@ console.log(
 
 console.log(
     "BACKSTAGE Mini Dock Integration 1.0: Ready"
+);
+
+
+/* ========================================
+   Mobile Reactive Ambient Glow
+   ======================================== */
+
+const ambientGlowUI = new AmbientGlowUI(
+
+    spectrumEngine,
+
+    miniPlayerUI
+
+);
+
+ambientGlowUI.init();
+
+console.log(
+    "BACKSTAGE Reactive Ambient Glow 1.0: Ready"
 );
 
 
