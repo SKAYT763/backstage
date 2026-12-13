@@ -24,9 +24,24 @@ export class SpectrumUI {
             this.segmentCount
         );
 
+   
+/* Orbital Spring Physics */
+
+this.velocities = new Float32Array(
+    this.segmentCount
+);
+
+this.stiffness = 650;
+
+this.damping = 38;
+
+this.physicsStep = .004;
+
+
 this.attack = 25;
 this.release = 100;
 
+       
        /* Adaptive Spectrum Dynamics */
 
 this.referencePeak = .65;
@@ -190,6 +205,10 @@ this.orbitEnergy = 0;
 
         this.values.some(
             value => value > .002
+        ) ||
+
+        this.velocities.some(
+            value => Math.abs(value) > .01
         )
 
     );
@@ -360,6 +379,78 @@ this.orbitEnergy = 0;
 
     /* 6. Adaptive Attack & Release */
 
+integrateSpring(index, target, delta) {
+
+    let position = this.values[index];
+
+    let velocity = this.velocities[index];
+
+    const duration = Math.min(
+        .05,
+        Math.max(0, delta / 1000)
+    );
+
+    const steps = Math.max(
+
+        1,
+
+        Math.ceil(
+            duration / this.physicsStep
+        )
+
+    );
+
+    const dt = duration / steps;
+
+    for (let step = 0; step < steps; step++) {
+
+        const force =
+
+            this.stiffness *
+            (target - position);
+
+        const resistance =
+
+            this.damping * velocity;
+
+        const acceleration =
+
+            force - resistance;
+
+        velocity += acceleration * dt;
+
+        position += velocity * dt;
+
+        if (position < 0) {
+
+            position = 0;
+
+            velocity = Math.max(
+                0,
+                velocity
+            );
+
+        }
+
+        if (position > 1) {
+
+            position = 1;
+
+            velocity = Math.min(
+                0,
+                velocity
+            );
+
+        }
+
+    }
+
+    this.values[index] = position;
+
+    this.velocities[index] = velocity;
+
+}
+   
     smooth(result, volume, delta) {
 
         const peak = result
@@ -460,27 +551,11 @@ this.orbitEnergy = 0;
 
                 targetEnergy;
 
-            const current = this.values[i];
-
-            const duration =
-
-                target > current
-
-                    ? this.attack
-
-                    : this.release;
-
-            const factor =
-
-                1 - Math.exp(
-                    -delta / duration
-                );
-
-            this.values[i] =
-
-                current +
-
-                (target - current) * factor;
+            this.integrateSpring(
+    i,
+    target,
+    delta
+);
 
         }
 
@@ -653,6 +728,8 @@ this.orbitEnergy = 0;
     reset() {
 
         this.values.fill(0);
+
+       this.velocities.fill(0);
        
        this.referencePeak = .65;
 
