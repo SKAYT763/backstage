@@ -1687,3 +1687,174 @@
 
 }
 
+
+/* ========================================
+   Mobile Reactive Ambient Glow 1.0
+   ======================================== */
+
+.mobile-ambient-glow {
+
+    display: none;
+
+    pointer-events: none;
+
+}
+
+
+@media (max-width: 768px) {
+
+    .workspace-sidebar > .mobile-ambient-glow {
+
+        --glow-energy: 0;
+        --glow-bass: 0;
+        --glow-mid: 0;
+        --glow-high: 0;
+
+        position: absolute;
+
+        inset: 0;
+
+        display: block;
+
+        overflow: hidden;
+
+        border-radius: inherit;
+
+        pointer-events: none;
+
+        z-index: 0;
+
+        opacity: calc(
+            var(--glow-energy)
+            * var(--mini-dock-reveal, 0)
+        );
+
+    }
+
+
+    /* Bass & Mid Frequency Surface */
+
+    .mobile-ambient-glow::before {
+
+        content: "";
+
+        position: absolute;
+
+        inset: -15%;
+
+        background: radial-gradient(
+
+            ellipse at 50% 25%,
+
+            color-mix(
+                in srgb,
+                var(--accent, #A78BFA) 48%,
+                transparent
+            ) 0%,
+
+            color-mix(
+                in srgb,
+                var(--accent, #A78BFA) 18%,
+                transparent
+            ) 38%,
+
+            transparent 72%
+
+        );
+
+        transform:
+
+            translateX(
+                calc(
+                    (var(--glow-mid) - .5)
+                    * 30%
+                )
+            )
+
+            scale(
+                calc(.8 + var(--glow-bass) * .55)
+            );
+
+        opacity: calc(
+            .25 + var(--glow-bass) * .75
+        );
+
+        pointer-events: none;
+
+    }
+
+
+    /* High Frequency Light Accent */
+
+    .mobile-ambient-glow::after {
+
+        content: "";
+
+        position: absolute;
+
+        inset: 0;
+
+        background: radial-gradient(
+
+            ellipse at 85% 12%,
+
+            color-mix(
+                in srgb,
+                var(--accent, #A78BFA) 30%,
+                transparent
+            ),
+
+            transparent 55%
+
+        );
+
+        opacity: calc(
+            var(--glow-high) * .7
+        );
+
+        pointer-events: none;
+
+    }
+
+
+    /* Keep Controls Above Glow */
+
+    .workspace-sidebar:has(
+        > .mobile-ambient-glow:not([hidden])
+    ) > .mini-player-reveal,
+
+    .workspace-sidebar:has(
+        > .mobile-ambient-glow:not([hidden])
+    ) > .workspace-nav {
+
+        z-index: 1;
+
+    }
+
+}
+
+
+/* Performance & Accessibility */
+
+.mobile-ambient-glow[hidden],
+
+:root[data-glass-performance="lite"]
+.mobile-ambient-glow,
+
+:root:not([data-interface="glass"])
+.mobile-ambient-glow {
+
+    display: none !important;
+
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    .mobile-ambient-glow {
+
+        display: none !important;
+
+    }
+
+}
