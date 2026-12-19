@@ -49,10 +49,16 @@
 
 .tc-eyebrow {
     margin: 0;
+
     color: var(--text-muted, #9690A5);
+
+    font-family: inherit;
     font-size: .72rem;
-    font-weight: 650;
-    letter-spacing: .13em;
+    font-weight: 600;
+
+    letter-spacing: .09em;
+    line-height: 1.4;
+
     text-transform: uppercase;
 }
 
@@ -88,10 +94,11 @@
     border-radius: 12px;
     outline: none;
 
-    font: inherit;
-    font-size: 1.5rem;
-    font-weight: 700;
+    font-family: inherit;
+    font-size: 1.55rem;
+    font-weight: 750;
     font-variant-numeric: tabular-nums;
+    letter-spacing: -.045em;
     text-align: center;
 
     transition:
@@ -220,14 +227,24 @@
 
 .tc-section-heading h2 {
     margin: 0;
+
     color: var(--text-primary, #F5F3FA);
+
+    font-family: inherit;
     font-size: 1.08rem;
-    font-weight: 650;
+    font-weight: 700;
+
+    letter-spacing: -.025em;
+    line-height: 1.25;
 }
 
 .tc-section-heading span {
     color: var(--text-muted, #9690A5);
-    font-size: .75rem;
+    font-family: inherit;
+    font-size: .78rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.4;
 }
 
 
@@ -252,8 +269,13 @@
 
     color: var(--text-secondary, var(--text, #D6D0E0));
 
+    font-family: inherit;
     font-size: .84rem;
+    font-weight: 400;
+
     font-variant-numeric: tabular-nums;
+    line-height: 1.45;
+    letter-spacing: -.01em;
 }
 
 .tc-table th,
@@ -273,15 +295,21 @@
 .tc-table thead th {
     color: var(--text-muted, #A7A0B4);
 
+    font-family: inherit;
     font-size: .69rem;
     font-weight: 650;
-    letter-spacing: .08em;
+
+    letter-spacing: .045em;
+    line-height: 1.4;
     text-transform: uppercase;
 }
 
 .tc-table tbody th {
     color: var(--text-primary, var(--text, #F5F3FA));
-    font-weight: 600;
+
+    font-family: inherit;
+    font-weight: 650;
+    letter-spacing: -.015em;
 }
 
 .tc-table tbody tr {
@@ -311,11 +339,16 @@
 
 .tc-preset-size {
     margin-top: 3px;
-    color: var(--text-muted, #9690A5);
-    font-size: .72rem;
-    font-weight: 400;
-}
 
+    color: var(--text-muted, #9690A5);
+
+    font-family: inherit;
+    font-size: .74rem;
+    font-weight: 400;
+
+    letter-spacing: 0;
+    line-height: 1.4;
+}
 
 /* DESKTOP COPY */
 
@@ -387,15 +420,6 @@
     stroke-linejoin: round;
 }
 
-.tc-copy svg {
-    width: 100%;
-    height: 100%;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
 
 @media (hover: hover) and (pointer: fine) {
 
