@@ -29,8 +29,14 @@
 
 .tc-tempo-card,
 .tc-tool-card {
+    position: relative;
     box-sizing: border-box;
-    border: 1px solid var(--glass-border, rgba(255,255,255,.10));
+
+    border: 1px solid var(
+        --glass-border,
+        rgba(255,255,255,.10)
+    );
+
     border-radius: 20px;
     background: var(--surface, #18151F);
 }
@@ -392,11 +398,32 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .tc-value-wrap:hover .tc-copy,
-    .tc-copy:focus-visible {
+
+    .tc-copy {
+
         display: inline-grid;
         place-items: center;
+
+        flex-shrink: 0;
+
+        opacity: 0;
+
+        transition:
+            opacity .18s ease,
+            color .2s ease,
+            background .2s ease,
+            border-color .2s ease;
+
     }
+
+    .tc-value-wrap:hover .tc-copy,
+    .tc-value-wrap:focus-within .tc-copy,
+    .tc-copy:focus-visible {
+
+        opacity: 1;
+
+    }
+
 }
 
 
@@ -447,6 +474,237 @@
     .tc-table td {
         padding: 11px 9px;
     }
+
+}
+
+
+/* ========================================
+   GLASS MATERIAL INTEGRATION 1.0
+   Time Calculator — Depth & Lighting
+   ======================================== */
+
+
+/* MATERIAL EDGE LIGHT */
+
+:root[data-interface="glass"]
+.time-calculator [data-glass]::before {
+
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 12%;
+    right: 12%;
+
+    height: 1px;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        color-mix(
+            in srgb,
+            var(--accent) 35%,
+            transparent
+        ),
+        transparent
+    );
+
+    opacity: calc(
+        var(--material-highlight, .08) * 3
+    );
+
+    pointer-events: none;
+
+}
+
+
+/* TEMPO INPUT DEPTH */
+
+:root[data-interface="glass"]
+.tc-bpm-input {
+
+    background: linear-gradient(
+        160deg,
+        color-mix(
+            in srgb,
+            var(--accent) 6%,
+            transparent
+        ),
+        rgba(0,0,0,.12)
+    );
+
+    box-shadow:
+        inset 0 2px 6px rgba(0,0,0,.18),
+        inset 0 1px 1px rgba(255,255,255,.05);
+
+}
+
+:root[data-interface="glass"]
+.tc-bpm-input:focus {
+
+    border-color: var(--accent);
+
+    box-shadow:
+        inset 0 2px 6px rgba(0,0,0,.12),
+        0 0 0 3px color-mix(
+            in srgb,
+            var(--accent) 12%,
+            transparent
+        );
+
+}
+
+
+/* GLASS ACTION SURFACE */
+
+:root[data-interface="glass"]
+.tc-action {
+
+    background: linear-gradient(
+        145deg,
+        color-mix(
+            in srgb,
+            var(--accent) 10%,
+            transparent
+        ),
+        rgba(0,0,0,.08)
+    );
+
+    border-color: color-mix(
+        in srgb,
+        var(--material-border, var(--accent)) 80%,
+        transparent
+    );
+
+    box-shadow:
+        inset 0 1px 1px rgba(255,255,255,.08),
+        0 2px 6px rgba(0,0,0,.10);
+
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+    :root[data-interface="glass"]
+    .tc-action:hover {
+
+        background: linear-gradient(
+            145deg,
+            color-mix(
+                in srgb,
+                var(--accent) 18%,
+                transparent
+            ),
+            rgba(0,0,0,.04)
+        );
+
+        border-color: var(--accent);
+
+        box-shadow:
+            inset 0 1px 2px rgba(255,255,255,.12),
+            0 4px 14px color-mix(
+                in srgb,
+                var(--accent) 12%,
+                transparent
+            );
+
+    }
+
+}
+
+:root[data-interface="glass"]
+.tc-action:active {
+
+    box-shadow:
+        inset 0 2px 5px rgba(0,0,0,.18);
+
+}
+
+
+/* TABLE HEADER SEPARATION */
+
+:root[data-interface="glass"]
+.tc-table thead th {
+
+    border-bottom-color: color-mix(
+        in srgb,
+        var(--accent) 16%,
+        transparent
+    );
+
+}
+
+:root[data-interface="glass"]
+.tc-table tbody th,
+
+:root[data-interface="glass"]
+.tc-table tbody td {
+
+    border-bottom-color: color-mix(
+        in srgb,
+        var(--text) 7%,
+        transparent
+    );
+
+}
+
+
+/* TYPOGRAPHY INTEGRATION */
+
+:root[data-interface="glass"]
+.tc-section-heading h2,
+
+:root[data-interface="glass"]
+.tc-table tbody th,
+
+:root[data-interface="glass"]
+.tc-bpm-input {
+
+    color: var(--text);
+
+}
+
+:root[data-interface="glass"]
+.tc-eyebrow,
+
+:root[data-interface="glass"]
+.tc-section-heading span,
+
+:root[data-interface="glass"]
+.tc-table thead th,
+
+:root[data-interface="glass"]
+.tc-preset-size {
+
+    color: var(--glass-muted);
+
+}
+
+
+/* PERFORMANCE MODE — LITE */
+
+:root[data-interface="glass"][data-glass-performance="lite"]
+.time-calculator [data-glass]::before {
+
+    display: none;
+
+}
+
+:root[data-interface="glass"][data-glass-performance="lite"]
+.tc-bpm-input,
+
+:root[data-interface="glass"][data-glass-performance="lite"]
+.tc-action {
+
+    box-shadow: none;
+
+}
+
+:root[data-interface="glass"][data-glass-performance="lite"]
+.tc-bpm-input:focus {
+
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 
 }
 
