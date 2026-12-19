@@ -1451,37 +1451,40 @@
 
         <div class="tc-tempo-row">
 
-<input
-    class="tc-bpm-input"
-    id="tcBpm"
-    type="number"
-    min="20"
-    max="300"
-    step="1"
-    value="120"
-    inputmode="numeric"
-    pattern="[0-9]*"
-    aria-label="Tempo BPM"
->
+<div class="tc-bpm-readout" id="tcBpmReadout">
 
-            <span
-                id="tcBpmLabel"
-                class="tc-eyebrow"
-            >
-                120 BPM
-            </span>
+    <input
+        class="tc-bpm-input"
+        id="tcBpm"
+        type="number"
+        min="20"
+        max="300"
+        step="1"
+        value="120"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        aria-label="Tempo BPM"
+    >
 
-        </div>
+    <span
+        id="tcBpmLabel"
+        class="tc-eyebrow"
+    >
+        120 BPM
+    </span>
+
+</div>
 
         <div class="tc-tempo-actions">
 
             <button
-                type="button"
-                class="tc-action"
-                id="tcTapTempo"
-            >
-                TAP TEMPO
-            </button>
+    type="button"
+    class="tc-action"
+    id="tcTapTempo"
+>
+    <span class="tc-tap-surface" aria-hidden="true"></span>
+    <span class="tc-action-label">TAP TEMPO</span>
+</button>
 
         </div>
 
