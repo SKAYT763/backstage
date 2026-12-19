@@ -29,11 +29,10 @@
 
 .tc-tempo-card,
 .tc-tool-card {
+    box-sizing: border-box;
     border: 1px solid var(--glass-border, rgba(255,255,255,.10));
     border-radius: 20px;
-    background: var(--glass-bg, rgba(255,255,255,.035));
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    background: var(--surface, #18151F);
 }
 
 .tc-tempo-card {
