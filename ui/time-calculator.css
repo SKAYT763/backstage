@@ -189,7 +189,7 @@
 }
 
 .tc-action:active {
-    transform: scale(.98);
+    transform: none;
 }
 
 .tc-action:focus-visible {
@@ -885,6 +885,62 @@
     .tc-table tbody tr {
         animation: none !important;
         transition: none !important;
+    }
+
+}
+
+
+/* ========================================
+   TABLES — COMPACT MODE
+   ======================================== */
+
+.time-calculator {
+    gap: 16px;
+}
+
+.tc-tool-card {
+    padding: 16px;
+}
+
+.tc-section-heading {
+    margin-bottom: 10px;
+}
+
+.tc-table {
+    font-size: .80rem;
+    line-height: 1.35;
+}
+
+.tc-table th,
+.tc-table td {
+    padding: 9px 10px;
+}
+
+.tc-table thead th {
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+.tc-preset-size {
+    margin-top: 2px;
+    font-size: .70rem;
+}
+
+/* MOBILE */
+
+@media (max-width: 640px) {
+
+    .time-calculator {
+        gap: 14px;
+    }
+
+    .tc-tool-card {
+        padding: 15px;
+    }
+
+    .tc-table th,
+    .tc-table td {
+        padding: 8px 7px;
     }
 
 }
