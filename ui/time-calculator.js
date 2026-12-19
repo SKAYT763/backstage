@@ -13,9 +13,15 @@ export class TimeCalculator {
         this.root = root.querySelector("#timeCalculator");
 
         this.bpmInput = null;
-        this.tapButton = null;
-        this.status = null;
-       this.tapSpring = null;
+this.bpmReadout = null;
+
+this.tapButton = null;
+this.tapSurface = null;
+
+this.status = null;
+this.tapSpring = null;
+
+this.tapPointerId = null;
 
         this.tapTimes = [];
         this.tapResetTimer = null;
@@ -35,8 +41,12 @@ export class TimeCalculator {
         }
 
         this.bpmInput = this.root.querySelector("#tcBpm");
-        this.tapButton = this.root.querySelector("#tcTapTempo");
-        this.status = this.root.querySelector("#tcStatus");
+this.bpmReadout = this.root.querySelector("#tcBpmReadout");
+
+this.tapButton = this.root.querySelector("#tcTapTempo");
+this.tapSurface = this.root.querySelector(".tc-tap-surface");
+
+this.status = this.root.querySelector("#tcStatus");
 
         if (!this.bpmInput || !this.tapButton || !this.status) {
             console.warn("BACKSTAGE Time Calculator: Missing elements");
@@ -44,124 +54,93 @@ export class TimeCalculator {
         }
 
        
-       /* TAP BUTTON SPRING */
+      /* TAP BUTTON SPRING — LIQUID PHYSICS */
 
 this.tapSpring = new SpringPhysics((x, y) => {
 
-    this.tapButton.style.transform =
+    if (!this.tapSurface) return;
+
+    this.tapSurface.style.transform =
         `scale(${x}, ${y})`;
 
 });
 
-this.tapButton.style.transformOrigin = "center";
-
-        this.abortController = new AbortController();
-
-        const options = {
-            signal: this.abortController.signal
-        };
-
-        this.bpmInput.addEventListener(
-    "input",
-    () => {
-
-        const raw = this.bpmInput.value;
-
-        if (raw !== "") {
-
-            const value = Number(raw);
-
-            if (Number.isFinite(value)) {
-
-                this.bpmInput.value =
-                    String(Math.round(value));
-
-            }
-
-        }
-
-        this.render();
-
-    },
-    options
-);
-
-this.bpmInput.addEventListener(
-    "change",
-    () => {
-
-        this.normalizeBpm();
-        this.render();
-
-    },
-    options
-);
-
-this.bpmInput.addEventListener(
-    "blur",
-    () => {
-
-        this.normalizeBpm();
-        this.render();
-
-    },
-    options
-);
-
-        this.tapButton.addEventListener(
-            "click",
-            () => this.tapTempo(),
-            options
-        );
+this.tapSurface.style.transformOrigin = "center";
 
        
-       /* SPRING PRESS */
-
-const pressTapButton = () => {
-
-    this.tapSpring.setTarget(
-        0.94,
-        0.88,
-        260,
-        20
-    );
-
-};
-
-const releaseTapButton = () => {
-
-    this.tapSpring.setTarget(
-        1,
-        1,
-        170,
-        21
-    );
-
-};
+       /* LIQUID SPRING — POINTER */
 
 this.tapButton.addEventListener(
     "pointerdown",
-    pressTapButton,
+    event => {
+
+        if (
+            !event.isPrimary ||
+            event.button !== 0
+        ) return;
+
+        this.tapPointerId = event.pointerId;
+
+        try {
+            this.tapButton.setPointerCapture(
+                event.pointerId
+            );
+        } catch (error) {
+            this.tapPointerId = null;
+            return;
+        }
+
+        this.pressTapSurface();
+
+    },
     options
 );
+
 
 this.tapButton.addEventListener(
     "pointerup",
-    releaseTapButton,
+    event => {
+
+        if (event.pointerId !== this.tapPointerId) return;
+
+        this.tapPointerId = null;
+
+        this.releaseTapSurface();
+
+    },
     options
 );
+
 
 this.tapButton.addEventListener(
     "pointercancel",
-    releaseTapButton,
+    () => {
+
+        this.tapPointerId = null;
+
+        this.releaseTapSurface();
+
+    },
     options
 );
 
+
 this.tapButton.addEventListener(
-    "pointerleave",
-    releaseTapButton,
+    "lostpointercapture",
+    () => {
+
+        if (this.tapPointerId === null) return;
+
+        this.tapPointerId = null;
+
+        this.releaseTapSurface();
+
+    },
     options
 );
+
+
+/* KEYBOARD */
 
 this.tapButton.addEventListener(
     "keydown",
@@ -172,11 +151,12 @@ this.tapButton.addEventListener(
             (event.key !== "Enter" && event.key !== " ")
         ) return;
 
-        pressTapButton();
+        this.pressTapSurface();
 
     },
     options
 );
+
 
 this.tapButton.addEventListener(
     "keyup",
@@ -186,43 +166,13 @@ this.tapButton.addEventListener(
             event.key === "Enter" ||
             event.key === " "
         ) {
-            releaseTapButton();
+            this.releaseTapSurface();
         }
 
     },
     options
 );
-
-        this.root.addEventListener(
-            "click",
-            event => {
-
-                const button = event.target.closest("[data-tc-copy]");
-
-                if (!button) return;
-
-                if (
-                    !window.matchMedia(
-                        "(hover: hover) and (pointer: fine)"
-                    ).matches
-                ) {
-                    return;
-                }
-
-                this.copyValue(button.dataset.tcCopy);
-
-            },
-            options
-        );
-
-        this.initialized = true;
-
-        this.render();
-
-        console.log("BACKSTAGE Time Calculator: Initialized");
-
-    }
-
+       
 
     /* 2. BPM */
 
@@ -266,154 +216,89 @@ normalizeBpm() {
 
 }
 
-
-/* BPM SOFT PULSE */
+       
+/* BPM LIQUID PULSE */
 
 pulseBpm() {
 
-    if (!this.bpmInput) return;
+    if (!this.bpmReadout) return;
 
-    this.bpmInput.classList.remove(
+    this.bpmReadout.classList.remove(
         "tc-bpm-pulse"
     );
 
-    void this.bpmInput.offsetWidth;
+    void this.bpmReadout.offsetWidth;
 
-    this.bpmInput.classList.add(
+    this.bpmReadout.classList.add(
         "tc-bpm-pulse"
     );
 
 }
 
 
-    /* 3. Formatting */
-
-    format(value, digits = 2) {
-
-        if (!Number.isFinite(value)) {
-            return "—";
-        }
-
-        return String(
-            Number(value.toFixed(digits))
-        );
-
-    }
-
-
-    /* 4. Tap Tempo */
-
-    tapTempo() {
-
-    const now = performance.now();
-
-    const previous = this.tapTimes.at(-1);
-
-    if (previous && now - previous > 2000) {
-        this.tapTimes = [];
-    }
-
-    this.tapTimes.push(now);
-
-    this.tapTimes = this.tapTimes.slice(-5);
-
-    // SOFT PULSE — progressive BPM feedback
-    this.updateTapFeedback();
-
-    if (this.tapTimes.length >= 3) {
-
-        const intervals = [];
-
-        for (let i = 1; i < this.tapTimes.length; i++) {
-
-            intervals.push(
-                this.tapTimes[i] -
-                this.tapTimes[i - 1]
-            );
-
-        }
-
-        const average =
-            intervals.reduce((a, b) => a + b, 0) /
-            intervals.length;
-
-        const bpm = Math.max(
-            20,
-            Math.min(300, Math.round(60000 / average))
-        );
-
-        this.bpmInput.value = String(bpm);
-
-this.render();
-
-this.pulseBpm();
-
-this.status.textContent = `${bpm} BPM`;
-       
-    } else {
-
-        this.status.textContent =
-            "Tap ещё несколько раз…";
-
-    }
-
-    clearTimeout(this.tapResetTimer);
-
-    this.tapResetTimer = setTimeout(() => {
-
-        this.tapTimes = [];
-
-        this.resetTapFeedback();
-
-        this.status.textContent = "";
-
-    }, 2200);
-
-}
-
-   
-   /* 4.1. Soft Pulse Animation */
+/* TAP FEEDBACK */
 
 updateTapFeedback() {
 
-    const count = this.tapTimes.length;
-
-    const scale = 1 + Math.min(count, 5) * 0.01;
-
-    this.bpmInput.style.setProperty(
-        "--tc-tap-scale",
-        scale
-    );
-
-    const bpmLabel = this.root.querySelector("#tcBpmLabel");
-
-    bpmLabel?.style.setProperty(
-        "--tc-tap-scale",
-        scale
-    );
-
-    this.tapButton.classList.remove("is-tapped");
-
-    void this.tapButton.offsetWidth;
-
-    this.tapButton.classList.add("is-tapped");
+    this.pulseBpm();
 
 }
 
 
 resetTapFeedback() {
 
-    this.bpmInput?.style.removeProperty("--tc-tap-scale");
-
-    const bpmLabel = this.root.querySelector("#tcBpmLabel");
-
-    bpmLabel?.style.removeProperty("--tc-tap-scale");
-
-    this.tapButton?.classList.remove("is-tapped");
+    this.bpmReadout?.classList.remove(
+        "tc-bpm-pulse"
+    );
 
 }
 
 
+/* LIQUID SPRING — PRESS */
+
+pressTapSurface() {
+
+    if (
+        window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches
+    ) return;
+
+    this.tapSpring?.setTarget(
+        0.82,
+        0.82,
+        550,
+        44
+    );
+
+}
+
+
+/* LIQUID SPRING — RELEASE */
+
+releaseTapSurface() {
+
+    if (
+        window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches
+    ) {
+
+        this.tapSpring?.reset(1, 1);
+
+        return;
+    }
+
+    this.tapSpring?.setTarget(
+        1,
+        1,
+        170,
+        21
+    );
+
+}
+
+       
     /* 5. Copy */
 
     async copyValue(value) {
