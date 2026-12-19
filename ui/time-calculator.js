@@ -453,6 +453,81 @@ format(value, digits = 2) {
 }
 
    
+   /* 4. TAP TEMPO ENGINE */
+
+tapTempo() {
+
+    const now = performance.now();
+
+    const previous = this.tapTimes.at(-1);
+
+    // Reset after long pause
+    if (previous && now - previous > 2000) {
+        this.tapTimes = [];
+    }
+
+    // Register tap
+    this.tapTimes.push(now);
+
+    // Keep last 5 taps
+    this.tapTimes = this.tapTimes.slice(-5);
+
+    // Visual feedback
+    this.updateTapFeedback();
+
+    // Calculate BPM from 3 taps
+    if (this.tapTimes.length >= 3) {
+
+        const intervals = [];
+
+        for (let i = 1; i < this.tapTimes.length; i++) {
+
+            intervals.push(
+                this.tapTimes[i] - this.tapTimes[i - 1]
+            );
+
+        }
+
+        const average =
+            intervals.reduce((a, b) => a + b, 0) /
+            intervals.length;
+
+        const bpm = Math.max(
+            20,
+            Math.min(300, Math.round(60000 / average))
+        );
+
+        this.bpmInput.value = String(bpm);
+
+        this.render();
+
+        this.pulseBpm();
+
+        this.status.textContent = `${bpm} BPM`;
+
+    } else {
+
+        this.status.textContent =
+            "Tap ещё несколько раз…";
+
+    }
+
+    // Reset timer
+    clearTimeout(this.tapResetTimer);
+
+    this.tapResetTimer = setTimeout(() => {
+
+        this.tapTimes = [];
+
+        this.resetTapFeedback();
+
+        this.status.textContent = "";
+
+    }, 2200);
+
+}
+
+   
     /* 5. Copy */
 
     async copyValue(value) {
