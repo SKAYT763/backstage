@@ -190,64 +190,111 @@ this.bpmInput.addEventListener(
 
     tapTempo() {
 
-        const now = performance.now();
+    const now = performance.now();
 
-        const previous = this.tapTimes.at(-1);
+    const previous = this.tapTimes.at(-1);
 
-        if (previous && now - previous > 2000) {
-            this.tapTimes = [];
-        }
+    if (previous && now - previous > 2000) {
+        this.tapTimes = [];
+    }
 
-        this.tapTimes.push(now);
+    this.tapTimes.push(now);
 
-        this.tapTimes = this.tapTimes.slice(-5);
+    this.tapTimes = this.tapTimes.slice(-5);
 
-        if (this.tapTimes.length >= 3) {
+    // SOFT PULSE — progressive BPM feedback
+    this.updateTapFeedback();
 
-            const intervals = [];
+    if (this.tapTimes.length >= 3) {
 
-            for (let i = 1; i < this.tapTimes.length; i++) {
+        const intervals = [];
 
-                intervals.push(
-                    this.tapTimes[i] -
-                    this.tapTimes[i - 1]
-                );
+        for (let i = 1; i < this.tapTimes.length; i++) {
 
-            }
-
-            const average =
-                intervals.reduce((a, b) => a + b, 0) /
-                intervals.length;
-
-            const bpm = Math.max(
-    20,
-    Math.min(300, Math.round(60000 / average))
-);
-
-this.bpmInput.value = String(bpm);
-
-this.render();
-
-this.status.textContent = `${bpm} BPM`;
-
-        } else {
-
-            this.status.textContent =
-                "Tap ещё несколько раз…";
+            intervals.push(
+                this.tapTimes[i] -
+                this.tapTimes[i - 1]
+            );
 
         }
 
-        clearTimeout(this.tapResetTimer);
+        const average =
+            intervals.reduce((a, b) => a + b, 0) /
+            intervals.length;
 
-        this.tapResetTimer = setTimeout(() => {
+        const bpm = Math.max(
+            20,
+            Math.min(300, Math.round(60000 / average))
+        );
 
-            this.tapTimes = [];
+        this.bpmInput.value = String(bpm);
 
-            this.status.textContent = "";
+        this.render();
 
-        }, 2200);
+        this.status.textContent = `${bpm} BPM`;
+
+    } else {
+
+        this.status.textContent =
+            "Tap ещё несколько раз…";
 
     }
+
+    clearTimeout(this.tapResetTimer);
+
+    this.tapResetTimer = setTimeout(() => {
+
+        this.tapTimes = [];
+
+        this.resetTapFeedback();
+
+        this.status.textContent = "";
+
+    }, 2200);
+
+}
+
+   
+   /* 4.1. Soft Pulse Animation */
+
+updateTapFeedback() {
+
+    const count = this.tapTimes.length;
+
+    const scale = 1 + Math.min(count, 5) * 0.01;
+
+    this.bpmInput.style.setProperty(
+        "--tc-tap-scale",
+        scale
+    );
+
+    const bpmLabel = this.root.querySelector("#tcBpmLabel");
+
+    bpmLabel?.style.setProperty(
+        "--tc-tap-scale",
+        scale
+    );
+
+    this.tapButton.classList.remove("is-tapped");
+
+    void this.tapButton.offsetWidth;
+
+    this.tapButton.classList.add("is-tapped");
+
+}
+
+
+resetTapFeedback() {
+
+    this.bpmInput?.style.removeProperty("--tc-tap-scale");
+
+    const bpmLabel = this.root.querySelector("#tcBpmLabel");
+
+    bpmLabel?.style.removeProperty("--tc-tap-scale");
+
+    this.tapButton?.classList.remove("is-tapped");
+
+}
 
 
     /* 5. Copy */
