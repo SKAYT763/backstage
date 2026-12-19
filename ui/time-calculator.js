@@ -435,7 +435,24 @@ releaseTapSurface() {
 
 }
 
-       
+   
+/* ========================================
+   3. FORMATTING ENGINE
+   ======================================== */
+
+format(value, digits = 2) {
+
+    if (!Number.isFinite(value)) {
+        return "—";
+    }
+
+    return String(
+        Number(value.toFixed(digits))
+    );
+
+}
+
+   
     /* 5. Copy */
 
     async copyValue(value) {
