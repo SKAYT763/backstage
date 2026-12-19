@@ -572,26 +572,6 @@
    TAP TEMPO INTERACTION
    ======================================== */
 
-/* BPM SCALE */
-
-.tc-bpm-input,
-#tcBpmLabel {
-
-    transform: scale(
-        var(--tc-tap-scale, 1)
-    );
-
-    transform-origin: center;
-
-    transition:
-        transform 320ms cubic-bezier(.2,.8,.2,1),
-        border-color .2s ease,
-        background .2s ease,
-        box-shadow .2s ease;
-
-}
-
-
 /* BUTTON RESPONSE */
 
 .tc-action.is-tapped {
@@ -965,13 +945,10 @@
 }
 
 
-/* BPM PULSE */
+/* BPM VALUE ONLY */
 
-.tc-bpm-readout.tc-bpm-pulse {
-
-    animation: tc-bpm-pulse 420ms
-        cubic-bezier(.2,.8,.2,1);
-
+.tc-bpm-input.tc-bpm-pulse {
+    animation: tc-bpm-pulse 420ms ease-out;
 }
 
 @keyframes tc-bpm-pulse {
@@ -980,12 +957,8 @@
         transform: scale(1);
     }
 
-    35% {
+    40% {
         transform: scale(1.045);
-    }
-
-    65% {
-        transform: scale(.99);
     }
 
     100% {
