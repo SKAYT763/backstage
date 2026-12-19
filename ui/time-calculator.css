@@ -56,27 +56,63 @@
     gap: 12px;
 }
 
+
+/* TEMPO INPUT */
+
 .tc-bpm-input {
+    box-sizing: border-box;
     width: 180px;
     min-width: 0;
     padding: 11px 14px;
-    color: var(--text-primary, #F5F3FA);
-    background: rgba(255,255,255,.045);
-    border: 1px solid rgba(167,139,250,.30);
+
+    color: var(--text-primary, var(--text, #F5F3FA));
+
+    background: color-mix(
+        in srgb,
+        var(--surface, #18151F) 65%,
+        transparent
+    );
+
+    border: 1px solid color-mix(
+        in srgb,
+        var(--accent) 32%,
+        transparent
+    );
+
     border-radius: 12px;
     outline: none;
+
     font: inherit;
     font-size: 1.5rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     text-align: center;
-    transition: border-color .2s ease, box-shadow .2s ease;
+
+    transition:
+        border-color .2s ease,
+        background .2s ease,
+        box-shadow .2s ease;
 }
 
 .tc-bpm-input:focus {
-    border-color: #A78BFA;
-    box-shadow: 0 0 0 3px rgba(167,139,250,.12);
+    border-color: var(--accent);
+
+    background: color-mix(
+        in srgb,
+        var(--surface, #18151F) 48%,
+        transparent
+    );
+
+    box-shadow:
+        0 0 0 3px color-mix(
+            in srgb,
+            var(--accent) 15%,
+            transparent
+        );
 }
+
+
+/* TEMPO ACTIONS */
 
 .tc-tempo-actions {
     display: flex;
@@ -85,31 +121,78 @@
 }
 
 .tc-action {
+    box-sizing: border-box;
     min-height: 38px;
     padding: 8px 14px;
-    color: var(--text-secondary, #C6C0D2);
-    background: rgba(255,255,255,.045);
-    border: 1px solid rgba(255,255,255,.10);
+
+    color: var(--text-secondary, var(--text, #C6C0D2));
+
+    background: color-mix(
+        in srgb,
+        var(--surface, #18151F) 55%,
+        transparent
+    );
+
+    border: 1px solid color-mix(
+        in srgb,
+        var(--material-border, var(--accent)) 65%,
+        transparent
+    );
+
     border-radius: 10px;
+
     font: inherit;
     font-size: .82rem;
+
     cursor: pointer;
-    transition: background .2s ease, border-color .2s ease, transform .2s ease;
+
+    transition:
+        background .2s ease,
+        border-color .2s ease,
+        box-shadow .2s ease,
+        transform .2s ease;
 }
 
 .tc-action:hover {
-    background: rgba(167,139,250,.12);
-    border-color: rgba(167,139,250,.42);
+    background: color-mix(
+        in srgb,
+        var(--accent) 12%,
+        transparent
+    );
+
+    border-color: color-mix(
+        in srgb,
+        var(--accent) 55%,
+        transparent
+    );
+
+    box-shadow:
+        inset 0 1px 2px rgba(255,255,255,.10),
+        0 3px 12px color-mix(
+            in srgb,
+            var(--accent) 12%,
+            transparent
+        );
 }
 
 .tc-action:active {
     transform: scale(.98);
 }
 
+.tc-action:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+
+/* STATUS */
+
 .tc-status {
     min-height: 1em;
     margin: 0;
-    color: #A78BFA;
+
+    color: var(--accent);
+
     font-size: .76rem;
 }
 
@@ -147,16 +230,22 @@
 .tc-table-scroll {
     width: 100%;
     overflow-x: auto;
+
     scrollbar-width: thin;
-    scrollbar-color: rgba(167,139,250,.35) transparent;
+    scrollbar-color:
+        color-mix(in srgb, var(--accent) 45%, transparent)
+        transparent;
 }
 
 .tc-table {
     width: 100%;
     min-width: 570px;
+
     border-collapse: separate;
     border-spacing: 0;
-    color: var(--text-secondary, #D6D0E0);
+
+    color: var(--text-secondary, var(--text, #D6D0E0));
+
     font-size: .84rem;
     font-variant-numeric: tabular-nums;
 }
@@ -165,12 +254,19 @@
 .tc-table td {
     padding: 13px 12px;
     text-align: left;
-    border-bottom: 1px solid rgba(255,255,255,.055);
+
+    border-bottom: 1px solid color-mix(
+        in srgb,
+        var(--text, #FFFFFF) 8%,
+        transparent
+    );
+
     white-space: nowrap;
 }
 
 .tc-table thead th {
     color: var(--text-muted, #A7A0B4);
+
     font-size: .69rem;
     font-weight: 650;
     letter-spacing: .08em;
@@ -178,16 +274,20 @@
 }
 
 .tc-table tbody th {
-    color: var(--text-primary, #F5F3FA);
+    color: var(--text-primary, var(--text, #F5F3FA));
     font-weight: 600;
 }
 
 .tc-table tbody tr {
-    transition: background .18s ease;
+    transition: background .2s ease;
 }
 
 .tc-table tbody tr:hover {
-    background: rgba(167,139,250,.065);
+    background: color-mix(
+        in srgb,
+        var(--accent) 7%,
+        transparent
+    );
 }
 
 .tc-table tbody tr:last-child th,
@@ -221,14 +321,64 @@
 
 .tc-copy {
     display: none;
+
     width: 23px;
     height: 23px;
     padding: 4px;
+
     color: var(--text-muted, #A7A0B4);
-    background: transparent;
-    border: 0;
+
+    background: color-mix(
+        in srgb,
+        var(--accent) 8%,
+        transparent
+    );
+
+    border: 1px solid transparent;
     border-radius: 6px;
+
     cursor: pointer;
+
+    transition:
+        color .2s ease,
+        background .2s ease,
+        border-color .2s ease;
+}
+
+.tc-copy:hover {
+    color: var(--accent);
+
+    background: color-mix(
+        in srgb,
+        var(--accent) 16%,
+        transparent
+    );
+
+    border-color: color-mix(
+        in srgb,
+        var(--accent) 30%,
+        transparent
+    );
+}
+
+.tc-copy:focus-visible {
+    display: inline-grid;
+    place-items: center;
+
+    color: var(--accent);
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.tc-copy svg {
+    width: 100%;
+    height: 100%;
+
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .tc-copy svg {
