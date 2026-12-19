@@ -1451,17 +1451,18 @@
 
         <div class="tc-tempo-row">
 
-            <input
-                class="tc-bpm-input"
-                id="tcBpm"
-                type="number"
-                min="20"
-                max="300"
-                step="0.1"
-                value="120"
-                inputmode="decimal"
-                aria-label="Tempo BPM"
-            >
+<input
+    class="tc-bpm-input"
+    id="tcBpm"
+    type="number"
+    min="20"
+    max="300"
+    step="1"
+    value="120"
+    inputmode="numeric"
+    pattern="[0-9]*"
+    aria-label="Tempo BPM"
+>
 
             <span
                 id="tcBpmLabel"
