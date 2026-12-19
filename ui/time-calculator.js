@@ -5,6 +5,7 @@
    Delay & Reverb Engine
    ======================================== */
 
+import { SpringPhysics } from "./spring.js";
 export class TimeCalculator {
 
     constructor(root = document) {
@@ -14,6 +15,7 @@ export class TimeCalculator {
         this.bpmInput = null;
         this.tapButton = null;
         this.status = null;
+       this.tapSpring = null;
 
         this.tapTimes = [];
         this.tapResetTimer = null;
@@ -40,6 +42,18 @@ export class TimeCalculator {
             console.warn("BACKSTAGE Time Calculator: Missing elements");
             return;
         }
+
+       
+       /* TAP BUTTON SPRING */
+
+this.tapSpring = new SpringPhysics((x, y) => {
+
+    this.tapButton.style.transform =
+        `scale(${x}, ${y})`;
+
+});
+
+this.tapButton.style.transformOrigin = "center";
 
         this.abortController = new AbortController();
 
@@ -100,6 +114,85 @@ this.bpmInput.addEventListener(
             options
         );
 
+       
+       /* SPRING PRESS */
+
+const pressTapButton = () => {
+
+    this.tapSpring.setTarget(
+        0.94,
+        0.88,
+        260,
+        20
+    );
+
+};
+
+const releaseTapButton = () => {
+
+    this.tapSpring.setTarget(
+        1,
+        1,
+        170,
+        21
+    );
+
+};
+
+this.tapButton.addEventListener(
+    "pointerdown",
+    pressTapButton,
+    options
+);
+
+this.tapButton.addEventListener(
+    "pointerup",
+    releaseTapButton,
+    options
+);
+
+this.tapButton.addEventListener(
+    "pointercancel",
+    releaseTapButton,
+    options
+);
+
+this.tapButton.addEventListener(
+    "pointerleave",
+    releaseTapButton,
+    options
+);
+
+this.tapButton.addEventListener(
+    "keydown",
+    event => {
+
+        if (
+            event.repeat ||
+            (event.key !== "Enter" && event.key !== " ")
+        ) return;
+
+        pressTapButton();
+
+    },
+    options
+);
+
+this.tapButton.addEventListener(
+    "keyup",
+    event => {
+
+        if (
+            event.key === "Enter" ||
+            event.key === " "
+        ) {
+            releaseTapButton();
+        }
+
+    },
+    options
+);
+
         this.root.addEventListener(
             "click",
             event => {
@@ -149,6 +242,23 @@ this.bpmInput.addEventListener(
 }
 
    normalizeBpm() {
+
+      
+      /* BPM SOFT PULSE */
+
+pulseBpm() {
+
+    this.bpmInput.classList.remove(
+        "tc-bpm-pulse"
+    );
+
+    void this.bpmInput.offsetWidth;
+
+    this.bpmInput.classList.add(
+        "tc-bpm-pulse"
+    );
+
+}
 
     if (!this.bpmInput) return;
 
@@ -229,10 +339,12 @@ this.bpmInput.addEventListener(
 
         this.bpmInput.value = String(bpm);
 
-        this.render();
+this.render();
 
-        this.status.textContent = `${bpm} BPM`;
+this.pulseBpm();
 
+this.status.textContent = `${bpm} BPM`;
+       
     } else {
 
         this.status.textContent =
@@ -541,6 +653,8 @@ resetTapFeedback() {
     destroy() {
 
         this.abortController?.abort();
+       this.tapSpring?.destroy();
+this.tapSpring = null;
 
         clearTimeout(this.tapResetTimer);
 
