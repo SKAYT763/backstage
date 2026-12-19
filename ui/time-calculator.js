@@ -354,19 +354,19 @@ normalizeBpm() {
 }
 
        
-/* BPM LIQUID PULSE */
+/* BPM SOFT PULSE */
 
 pulseBpm() {
 
-    if (!this.bpmReadout) return;
+    if (!this.bpmInput) return;
 
-    this.bpmReadout.classList.remove(
+    this.bpmInput.classList.remove(
         "tc-bpm-pulse"
     );
 
-    void this.bpmReadout.offsetWidth;
+    void this.bpmInput.offsetWidth;
 
-    this.bpmReadout.classList.add(
+    this.bpmInput.classList.add(
         "tc-bpm-pulse"
     );
 
