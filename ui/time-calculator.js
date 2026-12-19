@@ -48,10 +48,51 @@ export class TimeCalculator {
         };
 
         this.bpmInput.addEventListener(
-            "input",
-            () => this.render(),
-            options
-        );
+    "input",
+    () => {
+
+        const raw = this.bpmInput.value;
+
+        if (raw !== "") {
+
+            const value = Number(raw);
+
+            if (Number.isFinite(value)) {
+
+                this.bpmInput.value =
+                    String(Math.round(value));
+
+            }
+
+        }
+
+        this.render();
+
+    },
+    options
+);
+
+this.bpmInput.addEventListener(
+    "change",
+    () => {
+
+        this.normalizeBpm();
+        this.render();
+
+    },
+    options
+);
+
+this.bpmInput.addEventListener(
+    "blur",
+    () => {
+
+        this.normalizeBpm();
+        this.render();
+
+    },
+    options
+);
 
         this.tapButton.addEventListener(
             "click",
@@ -94,15 +135,40 @@ export class TimeCalculator {
 
     get bpm() {
 
-        const value = Number(this.bpmInput.value);
+    const value = Number(this.bpmInput?.value);
 
-        if (!Number.isFinite(value)) {
-            return 120;
-        }
+    if (!Number.isFinite(value)) {
+        return 120;
+    }
 
-        return Math.max(20, Math.min(300, value));
+    return Math.max(
+        20,
+        Math.min(300, Math.round(value))
+    );
+
+}
+
+   normalizeBpm() {
+
+    if (!this.bpmInput) return;
+
+    const value = Number(this.bpmInput.value);
+
+    if (!Number.isFinite(value)) {
+
+        this.bpmInput.value = "120";
+        return;
 
     }
+
+    const bpm = Math.max(
+        20,
+        Math.min(300, Math.round(value))
+    );
+
+    this.bpmInput.value = String(bpm);
+
+}
 
 
     /* 3. Formatting */
@@ -153,14 +219,16 @@ export class TimeCalculator {
                 intervals.reduce((a, b) => a + b, 0) /
                 intervals.length;
 
-            const bpm = 60000 / average;
+            const bpm = Math.max(
+    20,
+    Math.min(300, Math.round(60000 / average))
+);
 
-            this.bpmInput.value = this.format(bpm, 1);
+this.bpmInput.value = String(bpm);
 
-            this.render();
+this.render();
 
-            this.status.textContent =
-                `${this.format(bpm, 1)} BPM`;
+this.status.textContent = `${bpm} BPM`;
 
         } else {
 
@@ -410,8 +478,7 @@ export class TimeCalculator {
 
         if (bpmLabel) {
 
-            bpmLabel.textContent =
-                `${this.format(this.bpm, 1)} BPM`;
+            bpmLabel.textContent = `${this.bpm} BPM`;
 
         }
 
