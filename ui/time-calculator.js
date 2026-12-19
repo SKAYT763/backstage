@@ -180,6 +180,8 @@ this.tapButton.addEventListener(
 
     const value = Number(this.bpmInput?.value);
 
+    }
+
     if (!Number.isFinite(value)) {
         return 120;
     }
