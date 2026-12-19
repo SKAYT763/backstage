@@ -1111,3 +1111,60 @@
     }
 
 }
+
+м
+/* ========================================
+   TASK 066.1
+   AUDIO TABLES — RESPONSIVE GRID
+   ======================================== */
+
+.tc-tables-grid {
+
+    display: grid;
+
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 16px;
+
+    width: 100%;
+    min-width: 0;
+
+    align-items: start;
+
+}
+
+.tc-tables-grid > .tc-tool-card {
+
+    min-width: 0;
+    width: 100%;
+
+}
+
+
+/* DESKTOP */
+
+@media (min-width: 1200px) {
+
+    .tc-tables-grid {
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 16px;
+
+    }
+
+}
+
+
+/* TABLET & MOBILE */
+
+@media (max-width: 1199px) {
+
+    .tc-tables-grid {
+
+        grid-template-columns: minmax(0, 1fr);
+
+    }
+
+}
