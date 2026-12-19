@@ -34,148 +34,281 @@ this.tapPointerId = null;
 
     /* 1. Initialization */
 
-    init() {
+init() {
 
-        if (!this.root || this.initialized) {
-            return;
-        }
+    if (!this.root || this.initialized) {
+        return;
+    }
 
-        this.bpmInput = this.root.querySelector("#tcBpm");
-this.bpmReadout = this.root.querySelector("#tcBpmReadout");
+    /* ELEMENTS */
 
-this.tapButton = this.root.querySelector("#tcTapTempo");
-this.tapSurface = this.root.querySelector(".tc-tap-surface");
+    this.bpmInput = this.root.querySelector("#tcBpm");
+    this.bpmReadout = this.root.querySelector("#tcBpmReadout");
 
-this.status = this.root.querySelector("#tcStatus");
+    this.tapButton = this.root.querySelector("#tcTapTempo");
+    this.tapSurface = this.root.querySelector(".tc-tap-surface");
 
-        if (!this.bpmInput || !this.tapButton || !this.status) {
-            console.warn("BACKSTAGE Time Calculator: Missing elements");
-            return;
-        }
+    this.status = this.root.querySelector("#tcStatus");
 
-       
-      /* TAP BUTTON SPRING — LIQUID PHYSICS */
 
-this.tapSpring = new SpringPhysics((x, y) => {
+    /* VALIDATION */
 
-    if (!this.tapSurface) return;
+    if (
+        !this.bpmInput ||
+        !this.bpmReadout ||
+        !this.tapButton ||
+        !this.tapSurface ||
+        !this.status
+    ) {
 
-    this.tapSurface.style.transform =
-        `scale(${x}, ${y})`;
+        console.warn(
+            "BACKSTAGE Time Calculator: Missing elements"
+        );
 
-});
+        return;
 
-this.tapSurface.style.transformOrigin = "center";
+    }
 
-       
-       /* LIQUID SPRING — POINTER */
 
-this.tapButton.addEventListener(
-    "pointerdown",
-    event => {
+    /* ABORT CONTROLLER */
 
-        if (
-            !event.isPrimary ||
-            event.button !== 0
-        ) return;
+    this.abortController = new AbortController();
 
-        this.tapPointerId = event.pointerId;
+    const options = {
+        signal: this.abortController.signal
+    };
 
-        try {
-            this.tapButton.setPointerCapture(
-                event.pointerId
-            );
-        } catch (error) {
+
+    /* TAP BUTTON SPRING */
+
+    this.tapSpring = new SpringPhysics((x, y) => {
+
+        if (!this.tapSurface) return;
+
+        this.tapSurface.style.transform =
+            `scale(${x}, ${y})`;
+
+    });
+
+    this.tapSurface.style.transformOrigin = "center";
+
+
+    /* BPM INPUT */
+
+    this.bpmInput.addEventListener(
+        "input",
+        () => {
+
+            const raw = this.bpmInput.value;
+
+            if (raw !== "") {
+
+                const value = Number(raw);
+
+                if (Number.isFinite(value)) {
+
+                    this.bpmInput.value =
+                        String(Math.round(value));
+
+                }
+
+            }
+
+            this.render();
+
+        },
+        options
+    );
+
+
+    this.bpmInput.addEventListener(
+        "change",
+        () => {
+
+            this.normalizeBpm();
+            this.render();
+
+        },
+        options
+    );
+
+
+    this.bpmInput.addEventListener(
+        "blur",
+        () => {
+
+            this.normalizeBpm();
+            this.render();
+
+        },
+        options
+    );
+
+
+    /* TAP TEMPO CLICK */
+
+    this.tapButton.addEventListener(
+        "click",
+        () => this.tapTempo(),
+        options
+    );
+
+
+    /* LIQUID SPRING — POINTER */
+
+    this.tapButton.addEventListener(
+        "pointerdown",
+        event => {
+
+            if (
+                !event.isPrimary ||
+                event.button !== 0
+            ) return;
+
+            this.tapPointerId = event.pointerId;
+
+            try {
+
+                this.tapButton.setPointerCapture(
+                    event.pointerId
+                );
+
+            } catch (error) {
+
+                this.tapPointerId = null;
+                return;
+
+            }
+
+            this.pressTapSurface();
+
+        },
+        options
+    );
+
+
+    this.tapButton.addEventListener(
+        "pointerup",
+        event => {
+
+            if (
+                event.pointerId !== this.tapPointerId
+            ) return;
+
             this.tapPointerId = null;
-            return;
-        }
 
-        this.pressTapSurface();
-
-    },
-    options
-);
-
-
-this.tapButton.addEventListener(
-    "pointerup",
-    event => {
-
-        if (event.pointerId !== this.tapPointerId) return;
-
-        this.tapPointerId = null;
-
-        this.releaseTapSurface();
-
-    },
-    options
-);
-
-
-this.tapButton.addEventListener(
-    "pointercancel",
-    () => {
-
-        this.tapPointerId = null;
-
-        this.releaseTapSurface();
-
-    },
-    options
-);
-
-
-this.tapButton.addEventListener(
-    "lostpointercapture",
-    () => {
-
-        if (this.tapPointerId === null) return;
-
-        this.tapPointerId = null;
-
-        this.releaseTapSurface();
-
-    },
-    options
-);
-
-
-/* KEYBOARD */
-
-this.tapButton.addEventListener(
-    "keydown",
-    event => {
-
-        if (
-            event.repeat ||
-            (event.key !== "Enter" && event.key !== " ")
-        ) return;
-
-        this.pressTapSurface();
-
-    },
-    options
-);
-
-
-this.tapButton.addEventListener(
-    "keyup",
-    event => {
-
-        if (
-            event.key === "Enter" ||
-            event.key === " "
-        ) {
             this.releaseTapSurface();
-        }
 
-    },
-    options
-);
+        },
+        options
+    );
+
+
+    this.tapButton.addEventListener(
+        "pointercancel",
+        () => {
+
+            this.tapPointerId = null;
+
+            this.releaseTapSurface();
+
+        },
+        options
+    );
+
+
+    this.tapButton.addEventListener(
+        "lostpointercapture",
+        () => {
+
+            if (this.tapPointerId === null) return;
+
+            this.tapPointerId = null;
+
+            this.releaseTapSurface();
+
+        },
+        options
+    );
+
+
+    /* KEYBOARD */
+
+    this.tapButton.addEventListener(
+        "keydown",
+        event => {
+
+            if (
+                event.repeat ||
+                (
+                    event.key !== "Enter" &&
+                    event.key !== " "
+                )
+            ) return;
+
+            this.pressTapSurface();
+
+        },
+        options
+    );
+
+
+    this.tapButton.addEventListener(
+        "keyup",
+        event => {
+
+            if (
+                event.key === "Enter" ||
+                event.key === " "
+            ) {
+
+                this.releaseTapSurface();
+
+            }
+
+        },
+        options
+    );
+
+
+    /* COPY */
+
+    this.root.addEventListener(
+        "click",
+        event => {
+
+            const button = event.target.closest(
+                "[data-tc-copy]"
+            );
+
+            if (!button) return;
+
+            if (
+                !window.matchMedia(
+                    "(hover: hover) and (pointer: fine)"
+                ).matches
+            ) return;
+
+            this.copyValue(button.dataset.tcCopy);
+
+        },
+        options
+    );
+
+
+    /* INITIALIZATION COMPLETE */
+
+    this.initialized = true;
+
+    this.render();
+
+    console.log(
+        "BACKSTAGE Time Calculator: Initialized"
+    );
 
 }
 
-
+   
 /* ========================================
    2. BPM
    ======================================== */
