@@ -25,6 +25,7 @@ import { MiniPlayerUI } from "./ui/mini-player.js";
 import { SpectrumUI } from "./ui/spectrum.js";
 import { AmbientGlowUI } from "./ui/ambient-glow.js";
 import { MiniDockIntegration } from "./ui/mini-dock.js";
+import { TimeCalculator } from "./ui/time-calculator.js";
 
 
 /* =====================================
@@ -834,6 +835,19 @@ audioPlayer.addEventListener("error", stopLogoAnimation);
 const navigation = new NavigationEngine();
 
 navigation.init("audio-lab");
+
+
+/* =====================================
+   BACKSTAGE Time Calculator 1.0
+   ===================================== */
+
+const timeCalculator = new TimeCalculator();
+
+timeCalculator.init();
+
+console.log(
+    "BACKSTAGE Time Calculator 1.0: Ready"
+);
 
 
 /* =====================================
