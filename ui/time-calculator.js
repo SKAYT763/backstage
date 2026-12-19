@@ -472,9 +472,6 @@ tapTempo() {
     // Keep last 5 taps
     this.tapTimes = this.tapTimes.slice(-5);
 
-    // Visual feedback
-    this.updateTapFeedback();
-
     // Calculate BPM from 3 taps
     if (this.tapTimes.length >= 3) {
 
