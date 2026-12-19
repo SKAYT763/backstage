@@ -172,15 +172,17 @@ this.tapButton.addEventListener(
     },
     options
 );
-       
 
-    /* 2. BPM */
+}
 
-    get bpm() {
+
+/* ========================================
+   2. BPM
+   ======================================== */
+
+get bpm() {
 
     const value = Number(this.bpmInput?.value);
-
-    }
 
     if (!Number.isFinite(value)) {
         return 120;
