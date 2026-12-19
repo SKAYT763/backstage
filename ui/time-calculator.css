@@ -451,6 +451,72 @@
 }
 
 
+/* ========================================
+   DESKTOP REFINEMENT
+   ======================================== */
+
+@media (min-width: 900px) {
+
+    .time-calculator {
+        max-width: 1200px;
+        margin-inline: auto;
+        gap: 16px;
+    }
+
+    /* COMPACT TEMPO CARD */
+
+    .tc-tempo-card {
+        max-width: 680px;
+
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+
+        column-gap: 20px;
+        row-gap: 12px;
+
+        padding: 18px 20px;
+    }
+
+    .tc-tempo-card > .tc-eyebrow {
+        grid-column: 1 / -1;
+    }
+
+    .tc-tempo-row {
+        grid-column: 1;
+        grid-row: 2;
+        gap: 14px;
+    }
+
+    .tc-tempo-actions {
+        grid-column: 2;
+        grid-row: 2;
+
+        align-items: center;
+        justify-content: flex-end;
+    }
+
+    .tc-tempo-card > .tc-status {
+        grid-column: 1 / -1;
+    }
+
+    /* TABLE CARDS */
+
+    .tc-tool-card {
+        padding: 18px;
+    }
+
+    .tc-section-heading {
+        margin-bottom: 12px;
+    }
+
+    .tc-table th,
+    .tc-table td {
+        padding: 11px 10px;
+    }
+
+}
+
+
 /* MOBILE */
 
 @media (max-width: 640px) {
@@ -497,6 +563,82 @@
     .tc-table th,
     .tc-table td {
         padding: 11px 9px;
+    }
+
+}
+
+/* ========================================
+   SOFT PULSE
+   TAP TEMPO INTERACTION
+   ======================================== */
+
+/* BPM SCALE */
+
+.tc-bpm-input,
+#tcBpmLabel {
+
+    transform: scale(
+        var(--tc-tap-scale, 1)
+    );
+
+    transform-origin: center;
+
+    transition:
+        transform 320ms cubic-bezier(.2,.8,.2,1),
+        border-color .2s ease,
+        background .2s ease,
+        box-shadow .2s ease;
+
+}
+
+
+/* BUTTON RESPONSE */
+
+.tc-action.is-tapped {
+
+    animation: tc-soft-pulse 220ms ease-out;
+
+}
+
+@keyframes tc-soft-pulse {
+
+    0% {
+        transform: scale(1);
+    }
+
+    45% {
+        transform: scale(.965);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+
+}
+
+
+/* LITE PERFORMANCE */
+
+:root[data-interface="glass"][data-glass-performance="lite"]
+.tc-action.is-tapped {
+
+    animation-duration: 150ms;
+
+}
+
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tc-bpm-input,
+    #tcBpmLabel,
+    .tc-action.is-tapped {
+
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+
     }
 
 }
