@@ -838,19 +838,6 @@ navigation.init("audio-lab");
 
 
 /* =====================================
-   BACKSTAGE TIME CALCULATOR 1.0
-   ===================================== */
-
-const timeCalculator = new TimeCalculator();
-
-timeCalculator.init();
-
-console.log(
-    "BACKSTAGE Time Calculator 1.0: Ready"
-);
-
-
-/* =====================================
    BACKSTAGE Time Calculator 1.0
    ===================================== */
 
