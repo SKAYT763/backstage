@@ -1440,25 +1440,126 @@
                 <h1>Audio Tools</h1>
             </div>
 
-            <div class="module-placeholder">
+<div class="time-calculator" id="timeCalculator">
 
-                <div class="placeholder-header">
-                    <span class="placeholder-icon">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M4 3v18 M12 3v18 M20 3v18 M1 8h6 M9 16h6 M17 10h6"/>
-                        </svg>
-                    </span>
-                    <span class="status">COMING SOON</span>
-                </div>
+    <!-- TEMPO CONTROL -->
 
-                <h3>Audio Utilities</h3>
+    <section class="tc-tempo-card">
 
-                <p>
-                    Конвертация, метаданные
-                    и создание аудиофрагментов.
-                </p>
+        <p class="tc-eyebrow">TEMPO CONTROL</p>
 
-            </div>
+        <div class="tc-tempo-row">
+
+            <input
+                class="tc-bpm-input"
+                id="tcBpm"
+                type="number"
+                min="20"
+                max="300"
+                step="0.1"
+                value="120"
+                inputmode="decimal"
+                aria-label="Tempo BPM"
+            >
+
+            <span
+                id="tcBpmLabel"
+                class="tc-eyebrow"
+            >
+                120 BPM
+            </span>
+
+        </div>
+
+        <div class="tc-tempo-actions">
+
+            <button
+                type="button"
+                class="tc-action"
+                id="tcTapTempo"
+            >
+                TAP TEMPO
+            </button>
+
+        </div>
+
+        <p
+            class="tc-status"
+            id="tcStatus"
+            aria-live="polite"
+        ></p>
+
+    </section>
+
+
+    <!-- REVERB TIME -->
+
+    <section class="tc-tool-card">
+
+        <div class="tc-section-heading">
+
+            <h2>Reverb Time</h2>
+
+            <span>Tempo-synced room presets</span>
+
+        </div>
+
+        <div class="tc-table-scroll">
+
+            <table class="tc-table">
+
+                <thead>
+                    <tr>
+                        <th>Reverb Size</th>
+                        <th>Pre-Delay</th>
+                        <th>Decay Time</th>
+                        <th>Total Reverb Time</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tcReverbRows"></tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <!-- DELAY TIME -->
+
+    <section class="tc-tool-card">
+
+        <div class="tc-section-heading">
+
+            <h2>Delay Time</h2>
+
+            <span>Milliseconds / Hertz</span>
+
+        </div>
+
+        <div class="tc-table-scroll">
+
+            <table class="tc-table">
+
+                <thead>
+                    <tr>
+                        <th>Note</th>
+                        <th>Normal</th>
+                        <th>Dotted</th>
+                        <th>Triplet</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tcDelayRows"></tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
 
         </section>
 
