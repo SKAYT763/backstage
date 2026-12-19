@@ -241,24 +241,10 @@ this.tapButton.addEventListener(
 
 }
 
-   normalizeBpm() {
+   
+/* BPM NORMALIZATION */
 
-      
-      /* BPM SOFT PULSE */
-
-pulseBpm() {
-
-    this.bpmInput.classList.remove(
-        "tc-bpm-pulse"
-    );
-
-    void this.bpmInput.offsetWidth;
-
-    this.bpmInput.classList.add(
-        "tc-bpm-pulse"
-    );
-
-}
+normalizeBpm() {
 
     if (!this.bpmInput) return;
 
@@ -277,6 +263,25 @@ pulseBpm() {
     );
 
     this.bpmInput.value = String(bpm);
+
+}
+
+
+/* BPM SOFT PULSE */
+
+pulseBpm() {
+
+    if (!this.bpmInput) return;
+
+    this.bpmInput.classList.remove(
+        "tc-bpm-pulse"
+    );
+
+    void this.bpmInput.offsetWidth;
+
+    this.bpmInput.classList.add(
+        "tc-bpm-pulse"
+    );
 
 }
 
